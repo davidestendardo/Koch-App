@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Werden Küche</title>
+<meta name="theme-color" content="#0E1016">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0E1016; --card:#171A22; --card2:#1F2330; --line:#2A2F3D;
+  --text:#F2F2F5; --muted:#9AA0AE; --amb:#FFB03B; --amb2:#FF8A3D;
+  --green:#5FD38D; --blue:#6EB6FF; --red:#FF6B6B; --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,Helvetica,Arial,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input{font:inherit;color:inherit}
+.wrap{max-width:720px;margin:0 auto;padding:0 18px}
+
+/* Header */
+header{padding:calc(18px + env(safe-area-inset-top)) 0 8px}
+.brand{display:flex;align-items:baseline;justify-content:space-between}
+.brand h1{font-size:28px;font-weight:800;letter-spacing:-.5px}
+.brand h1 span{color:var(--amb)}
+.date{color:var(--muted);font-size:13px}
+.hello{color:var(--muted);font-size:14px;margin-top:4px}
+
+/* Mini ring summary */
+.summary{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0 6px}
+.ring{background:var(--card);border-radius:16px;padding:12px 6px;text-align:center}
+.ring svg{width:52px;height:52px;display:block;margin:0 auto 6px}
+.ring .v{font-weight:700;font-size:13px}
+.ring .l{font-size:11px;color:var(--muted)}
+
+/* Search + chips */
+.search{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:14px 0 10px}
+.search input{flex:1;background:none;border:0;outline:0;font-size:15px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;color:var(--muted)}
+.chip.on{background:var(--amb);border-color:var(--amb);color:#1a1205;font-weight:700}
+
+/* Recipe cards */
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:10px}
+@media(min-width:560px){.grid{grid-template-columns:1fr 1fr}}
+.rc{background:var(--card);border-radius:var(--r);overflow:hidden;text-align:left;width:100%;border:1px solid transparent;transition:transform .15s}
+.rc:active{transform:scale(.98)}
+.rc .top{height:92px;display:flex;align-items:center;justify-content:center;font-size:46px;position:relative}
+.rc .badge{position:absolute;top:10px;right:10px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:4px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.rc .body{padding:12px 14px 14px}
+.rc h3{font-size:16px;font-weight:700;margin-bottom:4px}
+.rc .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.rc .tags{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}
+.tag{font-size:11px;padding:3px 8px;border-radius:999px;background:var(--card2);color:var(--muted)}
+.tag.g{color:var(--green)} .tag.b{color:var(--blue)} .tag.a{color:var(--amb)}
+.empty{color:var(--muted);text-align:center;padding:40px 10px;font-size:14px}
+
+/* Sections */
+h2{font-size:20px;font-weight:800;margin:22px 0 10px}
+.card{background:var(--card);border-radius:var(--r);padding:16px}
+.hint{background:linear-gradient(135deg,#2A2112,#1E1A12);border:1px solid #3A2E16;border-radius:16px;padding:12px 14px;font-size:13px;color:#F3D9A8;margin-top:12px;line-height:1.45}
+.bar{margin:12px 0}
+.bar .row{display:flex;justify-content:space-between;font-size:13px;margin-bottom:6px}
+.bar .row b{font-weight:700}
+.track{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.fill{height:100%;border-radius:99px;transition:width .4s}
+.meal{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:16px;padding:12px;margin-bottom:10px}
+.meal .em{width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0}
+.meal .t{flex:1;min-width:0}
+.meal .t b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meal .t small{color:var(--muted);font-size:12px}
+.x{width:34px;height:34px;border-radius:10px;background:var(--card2);color:var(--muted);font-size:18px}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--amb);color:#1a1205;font-weight:800;font-size:15px;text-align:center}
+.btn.ghost{background:var(--card2);color:var(--text);font-weight:600}
+.btn+.btn{margin-top:10px}
+
+/* Shopping */
+.shopgroup{margin-bottom:16px}
+.shopgroup h4{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--amb);margin-bottom:8px}
+.item{display:flex;align-items:center;gap:12px;padding:12px 14px;background:var(--card);border-radius:14px;margin-bottom:8px;width:100%;text-align:left}
+.cb{width:24px;height:24px;border-radius:8px;border:2px solid var(--line);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.item.done .cb{background:var(--green);border-color:var(--green);color:#0b1a10}
+.item.done .nm{text-decoration:line-through;color:var(--muted)}
+.item .nm{flex:1;font-size:15px}
+.item .q{color:var(--muted);font-size:13px}
+.add{display:flex;gap:8px;margin-bottom:16px}
+.add input{flex:1;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;outline:0}
+.add button{background:var(--amb);color:#1a1205;font-weight:800;border-radius:14px;padding:0 18px}
+
+/* Goals form */
+.field{display:flex;align-items:center;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--line)}
+.field:last-child{border:0}
+.field label{font-size:15px}
+.field small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.field input{width:96px;text-align:right;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 10px;outline:0}
+.note{color:var(--muted);font-size:12px;line-height:1.5;margin-top:12px}
+
+/* Tabbar */
+nav{position:fixed;left:0;right:0;bottom:0;background:rgba(14,16,22,.92);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;z-index:20}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted);padding:6px 0;position:relative}
+nav button .i{font-size:21px;filter:grayscale(1);opacity:.7}
+nav button.on{color:var(--amb)}
+nav button.on .i{filter:none;opacity:1}
+.dot{position:absolute;top:2px;left:calc(50% + 8px);background:var(--amb);color:#1a1205;border-radius:99px;font-size:10px;font-weight:800;min-width:17px;height:17px;display:flex;align-items:center;justify-content:center;padding:0 4px}
+
+/* Detail sheet */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;display:none;align-items:flex-end;justify-content:center}
+.sheet.open{display:flex;animation:fade .2s}
+.panel{background:var(--bg);width:100%;max-width:720px;max-height:94vh;overflow-y:auto;border-radius:24px 24px 0 0;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:.5}to{transform:none;opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.hero{height:170px;display:flex;align-items:center;justify-content:center;font-size:84px;position:relative}
+.close{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.45);font-size:20px}
+.pbody{padding:18px 18px calc(28px + env(safe-area-inset-bottom))}
+.pbody h2{margin:0 0 6px;font-size:24px}
+.macros{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:16px 0}
+.mac{background:var(--card);border-radius:14px;padding:10px 6px;text-align:center}
+.mac b{display:block;font-size:16px}
+.mac small{color:var(--muted);font-size:11px}
+.score{background:var(--card);border-radius:16px;padding:14px;margin-bottom:16px}
+.score .row{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:14px}
+.score .big{font-size:22px;font-weight:800}
+.serv{display:flex;align-items:center;justify-content:space-between;margin:20px 0 10px}
+.step{display:flex;align-items:center;gap:6px;background:var(--card);border-radius:12px;padding:4px}
+.step button{width:34px;height:34px;border-radius:9px;background:var(--card2);font-size:18px;font-weight:700}
+.step span{min-width:70px;text-align:center;font-size:14px}
+.ing{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--line);font-size:15px}
+.ing span:last-child{color:var(--muted)}
+ol.steps{list-style:none;counter-reset:s;margin:6px 0 18px}
+ol.steps li{counter-increment:s;position:relative;padding:10px 0 10px 40px;font-size:15px;line-height:1.5}
+ol.steps li::before{content:counter(s);position:absolute;left:0;top:10px;width:27px;height:27px;border-radius:50%;background:var(--card2);color:var(--amb);font-weight:800;font-size:13px;display:flex;align-items:center;justify-content:center}
+.tip{background:var(--card);border-left:3px solid var(--amb);border-radius:10px;padding:12px 14px;font-size:14px;color:#D8DAE0;margin-bottom:18px;line-height:1.45}
+
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(20px);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.25s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="brand"><h1>Werden<span>.</span> Küche</h1><div class="date" id="today"></div></div>
+    <div class="hello" id="hello"></div>
+  </header>
+
+  <!-- REZEPTE -->
+  <section id="v-rezepte">
+    <div class="summary" id="sumRings"></div>
+    <div class="search">🔎<input id="q" placeholder="Rezept oder Zutat suchen…" autocomplete="off"></div>
+    <div class="chips" id="chips"></div>
+    <div id="count" style="color:var(--muted);font-size:12px;margin-top:8px"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- HEUTE -->
+  <section id="v-heute" class="hidden">
+    <h2>Heute</h2>
+    <div class="card" id="bars"></div>
+    <div id="tipsToday"></div>
+    <h2>Mahlzeiten</h2>
+    <div id="meals"></div>
+    <button class="btn ghost" id="resetDay">Tag zurücksetzen</button>
+  </section>
+
+  <!-- EINKAUF -->
+  <section id="v-einkauf" class="hidden">
+    <h2>Einkaufsliste</h2>
+    <div class="add"><input id="newItem" placeholder="Eigenen Artikel hinzufügen…"><button id="addItem">+</button></div>
+    <div id="shop"></div>
+    <button class="btn ghost" id="clearDone">Erledigte entfernen</button>
+  </section>
+
+  <!-- ZIELE -->
+  <section id="v-ziele" class="hidden">
+    <h2>Meine Tagesziele</h2>
+    <div class="card" id="goalsForm"></div>
+    <p class="note">Alle Nährwerte sind Schätzungen pro Portion. Natrium max. 2000 mg und Kalium mind. 3500 mg pro Tag entsprechen den Empfehlungen der WHO. Kalorien und Protein sind Richtwerte – passe sie an dich an.</p>
+    <h2>Regeln für guten Schlaf</h2>
+    <div class="card" style="line-height:1.7;font-size:14px">
+      ☕ Koffein nur bis ca. 14 Uhr<br>
+      🍽️ Letzte grosse Mahlzeit 2–3 h vor dem Schlafen<br>
+      💧 Viel trinken am Tag, wenig in den letzten 2 h<br>
+      🧂 Abends salzarm essen – weniger Durst, weniger aufgeschwemmt
+    </div>
+  </section>
+</div>
+
+<nav id="nav">
+  <button data-v="rezepte" class="on"><span class="i">📖</span>Rezepte</button>
+  <button data-v="heute"><span class="i">🔥</span>Heute<span class="dot hidden" id="dotHeute"></span></button>
+  <button data-v="einkauf"><span class="i">🛒</span>Einkauf<span class="dot hidden" id="dotShop"></span></button>
+  <button data-v="ziele"><span class="i">🎯</span>Ziele</button>
+</nav>
+
+<div class="sheet" id="sheet"><div class="panel" id="panel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= DATEN =================
+   Nährwerte = Schätzwerte pro Portion (Basis-Portion = 1).
+   k=kcal, p=Protein g, na=Natrium mg, kal=Kalium mg            */
+// Kompakt: [id, name, emoji, farbe, kategorie, minuten, kcal, protein, natrium, kalium, tags, zutaten, schritte, tipp]
+const G="Gemüse & Früchte",F="Fleisch & Fisch",M="Milchprodukte",T="Tiefkühl",V="Vorrat",B="Brot";
+const EXTRA_RAW=[
+/* FRÜHSTÜCK */
+["bircher","Bircher-Müesli mit Skyr & Apfel","🥣","#4A3A1E","Frühstück",8,495,28,110,745,["Meal Prep"],
+ [["Haferflocken",50,"g",V],["Skyr nature",150,"g",M],["Milch",100,"ml",M],["Apfel",1,"Stk",G],["Baumnüsse",10,"g",V]],
+ ["Haferflocken mit Milch mischen und 10 Min. (oder über Nacht) quellen lassen.","Apfel mit Schale an der Bircherraffel reiben und unterrühren.","Skyr unterziehen, mit gehackten Baumnüssen toppen."],
+ "Ein Schweizer Klassiker – mit Skyr statt Rahm wird er zum Protein-Frühstück."],
+["sktoast","Spiegelei auf Süsskartoffel-Toast","🍠","#5A3A1E","Frühstück",15,430,27,263,955,[],
+ [["Süsskartoffel",150,"g",G],["Eier",2,"Stk",M],["Avocado",0.25,"Stk",G],["Skyr nature",100,"g",M],["Chiliflocken",1,"Prise",V]],
+ ["Süsskartoffel längs in 1 cm dicke Scheiben schneiden.","Im Toaster 2–3 Runden oder in der Pfanne 8 Min. weich braten.","Spiegeleier braten, mit Avocado auf die Scheiben legen. Skyr dazu."],
+ "Süsskartoffel-Toast ist glutenfrei und voller Kalium."],
+["quarkomelette","Süsses Quark-Omelette mit Beeren","🫓","#4A2A3A","Frühstück",10,255,26,181,440,["Schnell"],
+ [["Eier",2,"Stk",M],["Magerquark",100,"g",M],["Beeren (TK)",100,"g",T],["Zimt",1,"Prise",V]],
+ ["Eier mit Quark und Zimt glattrühren.","In einer beschichteten Pfanne bei mittlerer Hitze stocken lassen.","Mit warmen Beeren füllen und zusammenklappen."],
+ "Schmeckt wie ein Dessert, hat aber 26 g Protein."],
+["schokooats","Overnight Oats Schoko-Kirsche","🍒","#3A1E1E","Frühstück",5,500,31,132,1020,["Meal Prep"],
+ [["Haferflocken",60,"g",V],["Skyr nature",150,"g",M],["Milch",150,"ml",M],["Kakaopulver",1,"EL",V],["Kirschen (TK)",100,"g",T]],
+ ["Haferflocken, Kakao, Skyr und Milch in einem Glas verrühren.","Kirschen darauf geben.","Über Nacht in den Kühlschrank."],
+ "Kakao ohne Zucker kaufen – reines Kakaopulver hat sogar Kalium."],
+["hirse","Hirse-Porridge mit Birne","🍐","#4A4A1E","Frühstück",15,540,26,154,825,["Warm"],
+ [["Hirse",60,"g",V],["Milch",250,"ml",M],["Birne",1,"Stk",G],["Skyr nature",100,"g",M],["Zimt",1,"TL",V]],
+ ["Hirse heiss abspülen, mit Milch 10–12 Min. köcheln.","Birne würfeln und die letzten 3 Min. mitkochen.","Mit Zimt würzen und Skyr darauf geben."],
+ "Hirse ist mal etwas anderes als Haferflocken und sehr bekömmlich."],
+["caprese","Caprese-Ei-Toast","🍅","#5A1E1E","Frühstück",10,345,24,465,515,["Schnell"],
+ [["Vollkornbrot",1,"Scheibe",B],["Eier",2,"Stk",M],["Tomaten",1,"Stk",G],["Mozzarella light",30,"g",M],["Basilikum",1,"Bund",G]],
+ ["Eier 8 Min. kochen.","Brot toasten, mit Tomaten- und Mozzarellascheiben belegen.","Eierscheiben darauf, mit Basilikum und Pfeffer toppen."],
+ "Kein Salz drüber – Mozzarella und Brot bringen schon genug mit."],
+["greensmoothie","Grüner Smoothie mit Spinat & Kiwi","🥬","#1E4A2A","Frühstück",5,349,28,188,1065,["Schnell"],
+ [["Milch",200,"ml",M],["Skyr nature",150,"g",M],["Babyspinat",50,"g",G],["Kiwi",1,"Stk",G],["Haferflocken",20,"g",V]],
+ ["Alles in den Mixer geben.","1 Minute mixen, bis er ganz glatt ist."],
+ "Den Spinat schmeckst du nicht – die Kiwi übernimmt den Geschmack."],
+["kartoffelei","Kartoffel-Eier-Pfanne","🥔","#4A3A12","Frühstück",15,425,24,222,1110,["Wochenende"],
+ [["Kartoffeln (gekocht)",200,"g",G],["Eier",3,"Stk",M],["Zwiebel",0.5,"Stk",G],["Schnittlauch",1,"Bund",G],["Olivenöl",1,"TL",V]],
+ ["Gekochte Kartoffeln in Scheiben schneiden und mit Zwiebel goldbraun braten.","Eier darübergeben und stocken lassen.","Mit Schnittlauch und Pfeffer servieren."],
+ "Ideal für Reste-Kartoffeln vom Vortag."],
+["applequark","Apfel-Zimt-Quark mit Hafer","🍎","#5A2A1E","Frühstück",3,390,34,103,680,["Schnell"],
+ [["Magerquark",250,"g",M],["Apfel",1,"Stk",G],["Haferflocken",30,"g",V],["Zimt",1,"TL",V],["Honig",1,"TL",V]],
+ ["Apfel klein würfeln.","Quark mit Zimt und Honig glattrühren.","Apfel und Haferflocken unterheben."],
+ "34 g Protein in 3 Minuten."],
+["lachstoast","Lachs-Avocado-Toast","🐟","#5A2F2A","Frühstück",12,345,22,251,715,["Wochenende"],
+ [["Vollkornbrot",1,"Scheibe",B],["Lachsfilet",80,"g",F],["Avocado",0.25,"Stk",G],["Rucola",20,"g",G],["Zitrone",0.25,"Stk",G]],
+ ["Lachs 3 Min. pro Seite braten und zerzupfen.","Brot toasten, Avocado darauf zerdrücken.","Rucola und Lachs darauf, mit Zitrone beträufeln."],
+ "Frischer statt geräucherter Lachs – Räucherlachs hat extrem viel Salz."],
+["lassibowl","Mango-Lassi-Bowl","🥭","#5A4A12","Frühstück",3,265,26,82,500,["Schnell"],
+ [["Skyr nature",200,"g",M],["Mango (TK)",100,"g",T],["Haferflocken",20,"g",V],["Kardamom",1,"Prise",V]],
+ ["Mango antauen lassen und mit 2 EL Skyr pürieren.","Über den restlichen Skyr geben.","Mit Haferflocken und Kardamom toppen."],
+ "Schmeckt wie ein indischer Mango-Lassi."],
+["huevos","Huevos mit schwarzen Bohnen","🌯","#3A2A1E","Frühstück",12,280,21,298,880,["Vegi"],
+ [["Eier",2,"Stk",M],["Schwarze Bohnen (Dose)",100,"g",V],["Peperoni",1,"Stk",G],["Tomaten",1,"Stk",G],["Koriander",0.5,"Bund",G],["Kreuzkümmel",1,"TL",V]],
+ ["Peperoni würfeln und anbraten.","Abgespülte Bohnen, Tomate und Kreuzkümmel dazu, 3 Min. braten.","Eier darauf schlagen, mit Deckel 4 Min. garen. Mit Koriander servieren."],
+ "Mexikanisches Frühstück – macht lange satt."],
+/* MITTAG */
+["granatapfel","Couscous-Poulet-Salat mit Granatapfel","🍇","#5A1E2A","Mittag",20,555,45,106,830,["Meal Prep"],
+ [["Vollkorn-Couscous",60,"g",V],["Pouletbrust",150,"g",F],["Granatapfel",0.5,"Stk",G],["Gurke",100,"g",G],["Minze",0.5,"Bund",G],["Olivenöl",1,"EL",V],["Zitrone",0.5,"Stk",G]],
+ ["Couscous mit heissem Wasser übergiessen, 5 Min. ziehen lassen.","Poulet braten und schneiden.","Gurke würfeln, Granatapfelkerne auslösen.","Alles mit Minze, Zitrone und Öl mischen."],
+ "Granatapfelkerne gibt es auch fertig ausgelöst bei Coop und Migros."],
+["rindbrokkoli","Rindfleisch-Brokkoli-Pfanne","🥦","#2A4A1E","Mittag",20,495,44,467,1350,[],
+ [["Rindsgeschnetzeltes",150,"g",F],["Brokkoli",250,"g",G],["Basmatireis",60,"g",V],["Ingwer",1,"Stück",G],["Knoblauch",1,"Zehe",G],["Sojasauce natriumarm",1,"TL",V]],
+ ["Reis kochen.","Fleisch scharf anbraten, herausnehmen.","Brokkoli mit Ingwer und Knoblauch 5 Min. braten, 3 EL Wasser dazu.","Fleisch zurück, Sojasauce darüber."],
+ "Der Klassiker vom Chinesen – nur mit einem Fünftel vom Salz."],
+["lachsquinoa","Lachs-Quinoa-Salat mit Rucola","🥗","#5A2F2A","Mittag",20,548,34,79,1235,[],
+ [["Lachsfilet",120,"g",F],["Quinoa",60,"g",V],["Rucola",30,"g",G],["Cherrytomaten",150,"g",G],["Zitrone",0.5,"Stk",G],["Olivenöl",1,"TL",V]],
+ ["Quinoa 12 Min. kochen und abkühlen lassen.","Lachs braten und zerzupfen.","Mit Rucola, Tomaten, Zitrone und Öl mischen."],
+ "Sehr wenig Natrium – Debloat-Champion zum Mittag."],
+["gerstotto","Gerstotto mit Pilzen & Poulet","🍄","#3A2E1E","Mittag",35,490,53,600,1055,[],
+ [["Rollgerste",60,"g",V],["Pouletbrust",150,"g",F],["Champignons",150,"g",G],["Parmesan",20,"g",M],["Bouillon natriumarm",1,"TL",V],["Zwiebel",0.5,"Stk",G]],
+ ["Zwiebel anschwitzen, Gerste dazu und kurz mitrösten.","Nach und nach 400 ml Bouillon dazugeben, 25 Min. köcheln.","Pilze und Poulet separat braten und unterheben.","Parmesan unterrühren."],
+ "Rollgerste ist Bündner Tradition – mehr Biss und Ballaststoffe als Risottoreis."],
+["sincarne","Chili sin Carne mit Süsskartoffel","🌶️","#5A1E12","Mittag",35,551,33,578,2290,["Vegi","Meal Prep"],
+ [["Schwarze Bohnen (Dose)",100,"g",V],["Kidneybohnen (Dose)",100,"g",V],["Süsskartoffel",200,"g",G],["Gehackte Tomaten (Dose)",200,"g",V],["Peperoni",1,"Stk",G],["Mais (Dose)",50,"g",V],["Skyr nature",100,"g",M]],
+ ["Süsskartoffel und Peperoni würfeln und anbraten.","Tomaten, abgespülte Bohnen und Mais dazu, 20 Min. köcheln.","Mit Kreuzkümmel, Paprika und Chili würzen.","Mit Skyr als «Sauerrahm» servieren."],
+ "Bohnen IMMER abspülen – das halbiert das Salz aus der Dose."],
+["thaipoulet","Thai-Poulet-Salat mit Erdnüssen","🥜","#4A3A12","Mittag",20,525,45,478,1230,[],
+ [["Pouletbrust",150,"g",F],["Reisnudeln",50,"g",V],["Weisskabis",150,"g",G],["Karotte",1,"Stk",G],["Koriander",0.5,"Bund",G],["Erdnüsse (ungesalzen)",15,"g",V],["Limette",1,"Stk",G],["Sojasauce natriumarm",1,"TL",V]],
+ ["Reisnudeln in heissem Wasser einweichen.","Poulet braten und in Streifen schneiden.","Kabis und Karotte fein hobeln.","Alles mit Limette, Sojasauce, Koriander und Erdnüssen mischen."],
+ "Knackig, frisch und hält sich gut als Meal Prep."],
+["ratatouille","Ofen-Ratatouille mit Poulet","🍆","#3A1E4A","Mittag",40,530,44,133,2435,["Ofen"],
+ [["Pouletbrust",150,"g",F],["Aubergine",150,"g",G],["Zucchetti",150,"g",G],["Peperoni",1,"Stk",G],["Tomaten",200,"g",G],["Kartoffeln",150,"g",G],["Olivenöl",1,"EL",V]],
+ ["Ofen auf 200 °C. Gemüse und Kartoffeln würfeln.","Mit Öl und Kräutern der Provence aufs Blech, 25 Min. backen.","Poulet dazulegen und 15 Min. mitbacken."],
+ "Über 2400 mg Kalium – eines der stärksten Rezepte gegen Wassereinlagerungen."],
+["lachsburger","Lachs-Patties mit Kartoffeln & Salat","🍔","#5A2F2A","Mittag",25,555,42,170,1785,[],
+ [["Lachsfilet",150,"g",F],["Eier",0.5,"Stk",M],["Dill",1,"Bund",G],["Kartoffeln",200,"g",G],["Blattsalat",100,"g",G],["Joghurt nature",60,"g",M]],
+ ["Kartoffeln kochen.","Lachs fein hacken, mit Ei und Dill mischen, 2 Patties formen.","4 Min. pro Seite braten.","Mit Salat und Joghurt-Dill-Dip servieren."],
+ "Selbstgemachte Fisch-Patties haben einen Bruchteil vom Salz der Fertigprodukte."],
+["gulasch","Kartoffel-Gulasch mit Rindshack","🍲","#5A2A12","Mittag",35,450,33,160,2010,["Meal Prep"],
+ [["Rindshackfleisch mager",120,"g",F],["Kartoffeln",250,"g",G],["Peperoni",1,"Stk",G],["Zwiebel",1,"Stk",G],["Paprika edelsüss",1,"EL",V],["Tomatenpüree",1,"EL",V]],
+ ["Zwiebel und Hack anbraten.","Paprika und Tomatenpüree kurz mitrösten.","Kartoffeln und Peperoni würfeln, mit 300 ml Wasser dazugeben.","25 Min. köcheln, bis die Kartoffeln weich sind."],
+ "Viel Paprika = viel Geschmack, kaum Salz nötig."],
+["dal","Linsen-Dal mit Spinat & Ei","🍛","#5A4012","Mittag",25,661,43,311,2080,["Vegi"],
+ [["Rote Linsen",80,"g",V],["Spinat",200,"g",G],["Tomaten",1,"Stk",G],["Eier",2,"Stk",M],["Basmatireis",50,"g",V],["Kurkuma & Ingwer",1,"TL",V]],
+ ["Reis kochen. Eier 7 Min. kochen.","Linsen mit Tomate, Gewürzen und 300 ml Wasser 15 Min. köcheln.","Spinat unterrühren.","Mit Reis und halbierten Eiern servieren."],
+ "Dal ist günstig, sättigend und perfekt zum Vorkochen."],
+["kartsalat","Poulet mit Kartoffelsalat ohne Mayo","🥔","#4A3A1E","Mittag",30,440,43,192,1675,["Meal Prep"],
+ [["Pouletbrust",150,"g",F],["Kartoffeln",250,"g",G],["Gurke",100,"g",G],["Joghurt nature",50,"g",M],["Senf",1,"TL",V],["Apfelessig",1,"EL",V],["Schnittlauch",1,"Bund",G]],
+ ["Kartoffeln kochen, schälen und in Scheiben schneiden.","Joghurt, Senf, Essig und Pfeffer zu einer Sauce rühren.","Mit Kartoffeln, Gurke und Schnittlauch mischen.","Poulet braten und dazu servieren."],
+ "Joghurt statt Mayo spart rund 300 kcal."],
+["buddha","Tofu-Buddha-Bowl","🧘","#2A4A3A","Mittag",25,675,39,213,1305,["Vegi","Meal Prep"],
+ [["Tofu nature",150,"g",M],["Quinoa",60,"g",V],["Kichererbsen (Dose)",100,"g",V],["Rotkabis",100,"g",G],["Karotte",1,"Stk",G],["Tahini",1,"EL",V],["Zitrone",0.5,"Stk",G]],
+ ["Quinoa kochen.","Tofu würfeln und knusprig braten.","Rotkabis und Karotte fein hobeln, Kichererbsen abspülen.","Tahini mit Zitrone und Wasser zu einem Dressing rühren und alles anrichten."],
+ "Bunt essen = viele verschiedene Nährstoffe."],
+["huehnersuppe","Hühner-Gemüse-Suppe","🍜","#4A3A1E","Mittag",35,450,45,470,1140,["Meal Prep","Schlaf"],
+ [["Pouletbrust",150,"g",F],["Karotten",100,"g",G],["Stangensellerie",1,"Stange",G],["Lauch",0.5,"Stk",G],["Vollkornnudeln",60,"g",V],["Bouillon natriumarm",1,"TL",V]],
+ ["Gemüse klein schneiden und anschwitzen.","700 ml Wasser und Bouillon dazu, Poulet ganz hineinlegen, 20 Min. köcheln.","Poulet herausnehmen, zerzupfen.","Nudeln 8 Min. in der Suppe kochen, Poulet zurückgeben."],
+ "Grosse Menge kochen und einfrieren – perfekt, wenn du krank oder müde bist."],
+["pesto","Penne mit Poulet & selbstgemachtem Pesto","🌿","#1E4A1E","Mittag",20,705,52,258,1000,[],
+ [["Vollkornpenne",80,"g",V],["Pouletbrust",150,"g",F],["Basilikum",1,"Bund",G],["Pinienkerne",10,"g",V],["Parmesan",10,"g",M],["Olivenöl",1,"EL",V],["Cherrytomaten",100,"g",G]],
+ ["Pasta ohne Salz kochen.","Basilikum, Pinienkerne, Parmesan und Öl mit 2 EL Pastawasser pürieren.","Poulet braten und schneiden.","Alles mit halbierten Tomaten mischen."],
+ "Fertig-Pesto aus dem Glas hat oft 3-mal so viel Salz."],
+/* ABEND */
+["egli","Eglifilets mit Zitronen-Kartoffeln & Spinat","🐟","#1E3A4A","Abend",25,420,38,255,2390,["Schlaf"],
+ [["Eglifilets",150,"g",F],["Kartoffeln",250,"g",G],["Spinat",150,"g",G],["Olivenöl",1,"EL",V],["Zitrone",0.5,"Stk",G]],
+ ["Kartoffeln kochen, mit Zitronenzeste und Pfeffer schwenken.","Spinat zusammenfallen lassen.","Eglifilets 2 Min. pro Seite braten."],
+ "Egli ist ein Schweizer Seefisch – leicht und schnell gebraten."],
+["blumenkohlcurry","Poulet-Spinat-Curry mit Blumenkohlreis","🥥","#3A4A1E","Abend",25,536,52,428,2770,["Schlaf"],
+ [["Pouletbrust",150,"g",F],["Spinat",200,"g",G],["Blumenkohl",300,"g",G],["Kokosmilch",50,"ml",V],["Gehackte Tomaten (Dose)",100,"g",V],["Basmatireis",40,"g",V]],
+ ["Blumenkohl an der Raffel reiben und 5 Min. in der Pfanne braten.","Poulet würfeln und mit Curry anbraten.","Tomaten, Kokosmilch und Spinat dazu, 8 Min. köcheln.","Mit Blumenkohl und etwas Reis servieren."],
+ "Halb Reis, halb Blumenkohl: satt, aber leicht im Bauch vor dem Schlafen."],
+["paeckli","Lachs-Gemüse-Päckli aus dem Ofen","🎁","#5A2F2A","Abend",30,500,37,150,2210,["Schlaf","Ofen"],
+ [["Lachsfilet",150,"g",F],["Zucchetti",150,"g",G],["Cherrytomaten",100,"g",G],["Fenchel",100,"g",G],["Kartoffeln",150,"g",G],["Dill",1,"Bund",G],["Zitrone",0.5,"Stk",G]],
+ ["Ofen auf 200 °C. Kartoffeln in dünne Scheiben schneiden.","Gemüse und Kartoffeln auf Backpapier legen, Lachs darauf.","Mit Zitrone und Dill belegen, Papier zu einem Päckli falten.","25 Min. backen."],
+ "Kein Abwasch – und der Fisch bleibt super saftig."],
+["polenta","Pouletschnitzel mit Bohnen & Polenta","🌽","#5A4A12","Abend",25,565,51,198,1170,["Schlaf"],
+ [["Pouletbrust",150,"g",F],["Grüne Bohnen",200,"g",G],["Polenta",60,"g",V],["Milch",200,"ml",M],["Bohnenkraut",1,"Prise",V]],
+ ["Milch mit 100 ml Wasser aufkochen, Polenta einrühren, 10 Min. quellen lassen.","Bohnen 8 Min. kochen, mit Bohnenkraut würzen.","Poulet flach klopfen und 3 Min. pro Seite braten."],
+ "Polenta mit Milch statt Bouillon – cremig und fast salzfrei."],
+["eintopf","Gemüse-Linsen-Eintopf","🥘","#4A3A1E","Abend",40,505,26,455,2090,["Vegi","Meal Prep","Schlaf"],
+ [["Grüne Linsen",80,"g",V],["Karotten",150,"g",G],["Knollensellerie",100,"g",G],["Lauch",0.5,"Stk",G],["Kartoffeln",150,"g",G],["Bouillon natriumarm",1,"TL",V]],
+ ["Gemüse und Kartoffeln würfeln, kurz anschwitzen.","Linsen, Bouillon und 800 ml Wasser dazu.","30 Min. köcheln lassen.","Mit Pfeffer, Majoran und einem Schuss Essig abschmecken."],
+ "Ein Schuss Essig am Schluss macht Eintöpfe viel aromatischer – ohne Salz."],
+["zucchinihack","Zucchetti-Hack-Pfanne mit Feta","🧀","#3A4A1E","Abend",20,410,41,432,1650,[],
+ [["Rindshackfleisch mager",150,"g",F],["Zucchetti",2,"Stk",G],["Feta",30,"g",M],["Cherrytomaten",100,"g",G],["Oregano",1,"TL",V]],
+ ["Hack krümelig anbraten.","Zucchetti würfeln und dazugeben, 6 Min. braten.","Tomaten und Oregano dazu, Feta darüberbröseln."],
+ "Low Carb und trotzdem richtig sättigend."],
+["thunsteak","Thunfisch-Steak mit Bohnensalat","🍣","#5A1E2A","Abend",15,440,46,247,1340,["Schlaf","Schnell"],
+ [["Thunfischsteak (frisch)",150,"g",F],["Weisse Bohnen (Dose)",150,"g",V],["Rote Zwiebel",0.5,"Stk",G],["Tomaten",1,"Stk",G],["Peterli",1,"Bund",G],["Olivenöl",1,"EL",V]],
+ ["Bohnen abspülen, mit Zwiebel, Tomate, Peterli und Öl mischen.","Thunfisch 1–2 Min. pro Seite scharf anbraten – innen rosa.","In Scheiben schneiden und auf den Salat legen."],
+ "Frischer Thunfisch statt Dose = viel weniger Salz."],
+["fuellsk","Gefüllte Süsskartoffel mit Bohnen","🍠","#5A3A1E","Abend",45,445,27,375,1510,["Vegi","Ofen"],
+ [["Süsskartoffel",300,"g",G],["Schwarze Bohnen (Dose)",100,"g",V],["Skyr nature",150,"g",M],["Frühlingszwiebel",1,"Stk",G],["Chiliflocken",1,"Prise",V]],
+ ["Süsskartoffel mit der Gabel einstechen, 40 Min. bei 200 °C backen.","Aufschneiden und etwas Fruchtfleisch lockern.","Mit warmen Bohnen füllen, Skyr und Frühlingszwiebeln darauf."],
+ "Tipp: In der Mikrowelle (8–10 Min.) geht's viel schneller."],
+["frittata","Gemüse-Frittata mit Kartoffeln","🍳","#4A3A12","Abend",25,468,33,373,1740,["Vegi","Schlaf"],
+ [["Eier",4,"Stk",M],["Kartoffeln (gekocht)",150,"g",G],["Babyspinat",100,"g",G],["Peperoni",1,"Stk",G],["Zwiebel",0.5,"Stk",G]],
+ ["Kartoffeln, Peperoni und Zwiebel in einer ofenfesten Pfanne anbraten.","Spinat dazu, zusammenfallen lassen.","Verquirlte Eier darübergiessen, 3 Min. auf dem Herd stocken lassen.","10 Min. im Ofen bei 180 °C fertig garen."],
+ "Kalt am nächsten Tag ein super Lunch."],
+["kabeljautomate","Kabeljau in Tomaten-Oliven-Sauce","🫒","#3A4A1E","Abend",25,470,40,564,1640,[],
+ [["Kabeljaufilet",180,"g",F],["Gehackte Tomaten (Dose)",200,"g",V],["Oliven",10,"Stk",V],["Zucchetti",0.5,"Stk",G],["Basmatireis",60,"g",V],["Knoblauch",1,"Zehe",G]],
+ ["Reis kochen.","Knoblauch und Zucchetti anbraten, Tomaten und Oliven dazu, 5 Min. köcheln.","Kabeljau in die Sauce legen, Deckel drauf, 8 Min. ziehen lassen."],
+ "Oliven sind salzig – 10 Stück reichen völlig für den Geschmack."],
+["trutengeschn","Truten-Geschnetzeltes mit Pilzen & Reis","🍚","#4A3A1E","Abend",25,510,47,114,1210,["Schlaf"],
+ [["Trutenbrust",150,"g",F],["Champignons",200,"g",G],["Basmatireis",60,"g",V],["Saucenhalbrahm",50,"ml",M],["Zwiebel",0.5,"Stk",G],["Peterli",1,"Bund",G]],
+ ["Reis kochen.","Truten in Streifen schneiden und scharf anbraten, herausnehmen.","Zwiebel und Pilze anbraten, Halbrahm dazu.","Fleisch zurück, mit Pfeffer, Paprika und Peterli abschmecken."],
+ "Sehr wenig Natrium – Zürcher Art, aber leicht."],
+["fuellzucchetti","Gefüllte Zucchetti mit Quinoa & Poulet","🥒","#2A4A1E","Abend",35,485,43,491,1630,["Ofen"],
+ [["Zucchetti",2,"Stk",G],["Pouletgehacktes",120,"g",F],["Quinoa",40,"g",V],["Gehackte Tomaten (Dose)",100,"g",V],["Parmesan",20,"g",M]],
+ ["Quinoa kochen. Zucchetti halbieren und aushöhlen.","Fruchtfleisch hacken, mit Hack anbraten, Quinoa und Tomaten dazu.","Zucchetti füllen, Parmesan darüber.","20 Min. bei 200 °C backen."],
+ "Das ausgehöhlte Fruchtfleisch nicht wegwerfen – kommt in die Füllung."],
+["brokkolinudeln","Zitronen-Nudeln mit Lachs & Brokkoli","🍋","#5A4A1E","Abend",20,605,42,225,1260,[],
+ [["Vollkornnudeln",70,"g",V],["Lachsfilet",120,"g",F],["Brokkoli",200,"g",G],["Zitrone",1,"Stk",G],["Frischkäse light",30,"g",M]],
+ ["Nudeln kochen, Brokkoli die letzten 4 Min. mitkochen.","Lachs braten und zerzupfen.","Frischkäse mit Zitronensaft, Zeste und 3 EL Kochwasser verrühren.","Alles mischen und mit Pfeffer servieren."],
+ "Zitronenzeste bringt Frische – du vermisst das Salz nicht."],
+["nudelsuppe","Asia-Nudelsuppe mit Poulet & Pak Choi","🍜","#4A2A1E","Abend",20,391,42,485,1245,["Schlaf"],
+ [["Pouletbrust",150,"g",F],["Reisnudeln",50,"g",V],["Pak Choi",200,"g",G],["Champignons",100,"g",G],["Ingwer",1,"Stück",G],["Bouillon natriumarm",1,"TL",V],["Limette",0.5,"Stk",G]],
+ ["Ingwer in Scheiben mit 600 ml Wasser und Bouillon aufkochen.","Poulet in dünnen Streifen 5 Min. darin garen.","Pilze, Pak Choi und Reisnudeln dazu, 3 Min. ziehen lassen.","Mit Limette und Chili abschmecken."],
+ "Warme Suppe am Abend beruhigt – ideal vor dem Schlafen."],
+/* SNACKS */
+["frozenbites","Gefrorene Skyr-Beeren-Bites","🧊","#3A1E5A","Snack",5,175,23,81,410,["Meal Prep"],
+ [["Skyr nature",200,"g",M],["Beeren (TK)",100,"g",T]],
+ ["Skyr mit zerdrückten Beeren mischen.","In Eiswürfelformen oder Kleckse auf Backpapier verteilen.","3 Std. tiefkühlen."],
+ "Wie Glace – aber mit 23 g Protein."],
+["gurkenthon","Gurken-Thon-Häppchen","🥒","#1E4A3A","Snack",5,105,18,218,415,["Schnell"],
+ [["Thon im Wasser (Dose)",0.5,"Dose",V],["Gurke",150,"g",G],["Joghurt nature",30,"g",M]],
+ ["Thon abtropfen und mit Joghurt und Pfeffer mischen.","Gurke in dicke Scheiben schneiden.","Thon-Creme darauf verteilen."],
+ "Unter 110 kcal und trotzdem 18 g Protein."],
+["ofenapfel","Ofen-Apfel mit Zimt-Quark","🍎","#5A2A1E","Snack",25,240,20,62,485,["Schlaf","Ofen"],
+ [["Apfel",1,"Stk",G],["Magerquark",150,"g",M],["Zimt",1,"TL",V],["Mandeln",10,"g",V]],
+ ["Apfel entkernen, mit Zimt bestreuen.","20 Min. bei 180 °C backen.","Mit Quark und gehackten Mandeln servieren."],
+ "Warmes Dessert am Abend – riecht nach Weihnachten."],
+["eiertomaten","Gekochte Eier mit Cherrytomaten","🥚","#4A4A1E","Snack",10,170,14,148,490,["Schnell"],
+ [["Eier",2,"Stk",M],["Cherrytomaten",150,"g",G]],
+ ["Eier 8 Min. kochen und abschrecken.","Mit Tomaten und Pfeffer essen."],
+ "Eier am Sonntag für die ganze Woche vorkochen."],
+["pistazien","Pistazien & Orange","🍊","#5A3A0E","Snack",2,240,7,2,550,["Schnell"],
+ [["Pistazien (ungesalzen)",30,"g",V],["Orange",1,"Stk",G]],
+ ["Orange schälen.","Mit den Pistazien geniessen."],
+ "Unbedingt ungesalzene Pistazien – gesalzene haben extrem viel Natrium."],
+["schokoshake","Schoko-Kirsch-Protein-Shake","🍫","#3A1E1E","Snack",3,380,36,191,895,["Training","Schnell"],
+ [["Milch",300,"ml",M],["Proteinpulver",30,"g",V],["Kirschen (TK)",100,"g",T],["Kakaopulver",1,"TL",V]],
+ ["Alles in den Mixer.","30 Sekunden mixen."],
+ "Schmeckt wie Black Forest – perfekt nach dem Gym."],
+["reiswaffel","Reiswaffeln mit Erdnussbutter & Beeren","🍘","#4A3A1E","Snack",2,185,6,7,235,["Schnell"],
+ [["Reiswaffeln (ungesalzen)",2,"Stk",V],["Erdnussbutter (ungesalzen)",15,"g",V],["Beeren",50,"g",G]],
+ ["Erdnussbutter auf die Reiswaffeln streichen.","Beeren darauf drücken."],
+ "Knuspriger Snack mit fast null Salz."],
+["kefir","Kefir mit Leinsamen & Beeren","🥛","#2A2A4A","Snack",2,250,12,104,600,["Schnell"],
+ [["Kefir",250,"ml",M],["Leinsamen geschrotet",10,"g",V],["Beeren (TK)",80,"g",T]],
+ ["Kefir in ein Glas giessen.","Leinsamen und Beeren unterrühren."],
+ "Kefir ist gut für die Verdauung – kann gegen Blähbauch helfen."],
+["randenhummus","Randen-Hummus mit Karotten","🟣","#4A1E3A","Snack",10,315,15,363,1105,["Vegi","Meal Prep"],
+ [["Kichererbsen (Dose)",150,"g",V],["Randen (gekocht)",100,"g",G],["Zitrone",0.5,"Stk",G],["Tahini",1,"TL",V],["Karotten",150,"g",G]],
+ ["Kichererbsen abspülen.","Mit Randen, Zitrone, Tahini und 2 EL Wasser fein pürieren.","Karotten in Sticks schneiden und dippen."],
+ "Knallpink und hält 4 Tage im Kühlschrank."],
+["trauben","Gefrorene Trauben mit Mandeln","🍇","#3A1E4A","Snack",2,190,4,3,395,["Schlaf","Schnell"],
+ [["Trauben",150,"g",G],["Mandeln",15,"g",V]],
+ ["Trauben waschen und ein paar Stunden tiefkühlen.","Mit Mandeln als Abend-Snack essen."],
+ "Gefrorene Trauben schmecken wie Sorbet – statt Chips am Abend."],
+["pouletbox","Kalte Pouletstreifen-Box","📦","#4A3A1E","Snack",5,170,26,88,540,["Meal Prep"],
+ [["Pouletbrust (gebraten)",100,"g",F],["Peperoni",0.5,"Stk",G],["Joghurt nature",50,"g",M],["Kräuter",1,"Prise",V]],
+ ["Gebratenes Poulet in Streifen schneiden.","Peperoni in Sticks schneiden.","Joghurt mit Kräutern als Dip dazu."],
+ "Mach beim Meal Prep einfach eine Pouletbrust mehr."]
+];
+const EXTRA=EXTRA_RAW.map(([id,n,e,c,cat,t,k,p,na,kal,tags,ing,st,tip])=>({id,n,e,c,cat,t,k,p,na,kal,tags,ing,st,tip}));
+
+const R = [
+ {id:"oats",n:"Overnight Oats mit Beeren & Skyr",e:"🫐",c:"#3B2A5A",cat:"Frühstück",t:5,k:510,p:32,na:135,kal:880,
+  tags:["Meal Prep"],
+  ing:[["Haferflocken",60,"g","Vorrat"],["Skyr nature",150,"g","Milchprodukte"],["Milch",150,"ml","Milchprodukte"],["Beeren (TK)",100,"g","Tiefkühl"],["Chiasamen",10,"g","Vorrat"],["Zimt",1,"Prise","Vorrat"]],
+  st:["Haferflocken, Chiasamen und Zimt in ein Glas geben.","Skyr und Milch dazugeben und gut umrühren.","Beeren obendrauf, Deckel drauf und über Nacht in den Kühlschrank.","Morgens direkt essen – kalt oder kurz erwärmt."],
+  tip:"Mach gleich 3 Gläser am Sonntag – dann ist Frühstück bis Mittwoch erledigt."},
+ {id:"ruehrei",n:"Rührei mit Spinat & Vollkornbrot",e:"🍳",c:"#4A3A12",cat:"Frühstück",t:10,k:365,p:27,na:495,kal:1120,
+  tags:[],
+  ing:[["Eier",3,"Stk","Milchprodukte"],["Babyspinat",100,"g","Gemüse & Früchte"],["Vollkornbrot",1,"Scheibe","Brot"],["Cherrytomaten",100,"g","Gemüse & Früchte"],["Schnittlauch",1,"Bund","Gemüse & Früchte"]],
+  st:["Spinat in einer beschichteten Pfanne zusammenfallen lassen.","Eier verquirlen, mit Pfeffer und Schnittlauch würzen – kein Salz.","Eier zum Spinat geben und bei mittlerer Hitze cremig stocken lassen.","Mit Brot und halbierten Cherrytomaten servieren."],
+  tip:"Statt Salz: Pfeffer, Schnittlauch und etwas Zitronenzeste."},
+ {id:"skyrbowl",n:"Skyr-Bowl mit Kiwi & Baumnüssen",e:"🥝",c:"#1F4A2A",cat:"Frühstück",t:3,k:405,p:32,na:105,kal:850,
+  tags:["Schnell"],
+  ing:[["Skyr nature",250,"g","Milchprodukte"],["Kiwi",2,"Stk","Gemüse & Früchte"],["Baumnüsse",20,"g","Vorrat"],["Honig",1,"TL","Vorrat"]],
+  st:["Skyr in eine Schale geben.","Kiwis schälen, in Scheiben schneiden und darauf verteilen.","Baumnüsse grob hacken, darüberstreuen, mit Honig beträufeln."],
+  tip:"Kiwi ist eine gute Kalium-Quelle – perfekt, wenn du keine Bananen magst."},
+ {id:"porridge",n:"Protein-Porridge Apfel-Zimt",e:"🍎",c:"#5A2A1F",cat:"Frühstück",t:8,k:600,p:31,na:177,kal:1030,
+  tags:["Warm"],
+  ing:[["Haferflocken",70,"g","Vorrat"],["Milch",300,"ml","Milchprodukte"],["Magerquark",100,"g","Milchprodukte"],["Apfel",1,"Stk","Gemüse & Früchte"],["Zimt",1,"TL","Vorrat"]],
+  st:["Haferflocken mit Milch aufkochen und 3–4 Minuten köcheln.","Apfel in kleine Würfel schneiden und mit Zimt unterrühren.","Vom Herd nehmen und Magerquark einrühren."],
+  tip:"Quark erst am Schluss einrühren – so bleibt es schön cremig."},
+
+ {id:"lachsbowl",n:"Ofenlachs mit Süsskartoffel & Brokkoli",e:"🍣",c:"#5A2F1E",cat:"Mittag",t:30,k:715,p:40,na:270,kal:2010,
+  tags:["Ofen"],
+  ing:[["Lachsfilet",150,"g","Fleisch & Fisch"],["Süsskartoffel",250,"g","Gemüse & Früchte"],["Brokkoli",200,"g","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Zitrone",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Ofen auf 200 °C vorheizen.","Süsskartoffel würfeln, mit halbem Öl mischen, 15 Min. backen.","Brokkoli-Röschen und Lachs dazulegen, Rest Öl darüber.","Weitere 12–15 Min. backen, mit Zitrone und Pfeffer servieren."],
+  tip:"Ein Blech, kaum Abwasch – und eine der besten Debloat-Mahlzeiten hier."},
+ {id:"quinoa",n:"Poulet-Quinoa-Bowl mit Avocado",e:"🥑",c:"#2F4A1E",cat:"Mittag",t:20,k:590,p:49,na:111,kal:1550,
+  tags:["Meal Prep"],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Quinoa",70,"g","Vorrat"],["Avocado",0.5,"Stk","Gemüse & Früchte"],["Gurke",100,"g","Gemüse & Früchte"],["Tomaten",100,"g","Gemüse & Früchte"],["Zitrone",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Quinoa nach Packung kochen (ca. 12 Min.).","Poulet in Streifen schneiden und in der Pfanne 6–8 Min. braten.","Gurke, Tomaten und Avocado würfeln.","Alles in eine Bowl, mit Zitronensaft, Pfeffer und Kräutern würzen."],
+  tip:"Für Meal Prep: Avocado erst am Tag selbst aufschneiden."},
+ {id:"curry",n:"Linsen-Curry mit Kokosmilch & Spinat",e:"🍛",c:"#5A4012",cat:"Mittag",t:25,k:760,p:33,na:300,kal:2380,
+  tags:["Vegi","Meal Prep"],
+  ing:[["Rote Linsen",80,"g","Vorrat"],["Kokosmilch",100,"ml","Vorrat"],["Spinat",200,"g","Gemüse & Früchte"],["Gehackte Tomaten (Dose)",200,"g","Vorrat"],["Basmatireis",60,"g","Vorrat"],["Ingwer",1,"Stück","Gemüse & Früchte"],["Currypulver",1,"TL","Vorrat"]],
+  st:["Reis nach Packung kochen.","Ingwer fein hacken und mit Curry kurz anrösten.","Linsen, Tomaten, Kokosmilch und 150 ml Wasser dazu, 15 Min. köcheln.","Spinat unterrühren, bis er zusammenfällt. Mit Reis servieren."],
+  tip:"Tomaten-Dosen ohne Salzzusatz wählen – spart viel Natrium."},
+ {id:"chili",n:"Bohnen-Chili mit Rindshack",e:"🌶️",c:"#5A1E1E",cat:"Mittag",t:30,k:560,p:48,na:360,kal:2240,
+  tags:["Meal Prep"],
+  ing:[["Rindshackfleisch mager",125,"g","Fleisch & Fisch"],["Kidneybohnen (Dose)",1,"Dose","Vorrat"],["Passierte Tomaten",200,"g","Vorrat"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Zwiebel",1,"Stk","Gemüse & Früchte"],["Kreuzkümmel & Paprika",1,"TL","Vorrat"]],
+  st:["Zwiebel und Peperoni würfeln, mit dem Hackfleisch anbraten.","Gewürze dazu und kurz mitrösten.","Bohnen gut abspülen (spart viel Salz!) und mit den Tomaten dazugeben.","20 Min. köcheln lassen, mit Pfeffer und Chili abschmecken."],
+  tip:"Doppelte Menge kochen und portionsweise einfrieren."},
+ {id:"thon",n:"Thon-Kichererbsen-Salat",e:"🥗",c:"#1E3A5A",cat:"Mittag",t:10,k:445,p:43,na:600,kal:1000,
+  tags:["Schnell","Kein Kochen"],
+  ing:[["Thon im Wasser (Dose)",1,"Dose","Vorrat"],["Kichererbsen (Dose)",150,"g","Vorrat"],["Gurke",100,"g","Gemüse & Früchte"],["Tomaten",100,"g","Gemüse & Früchte"],["Rote Zwiebel",0.5,"Stk","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Zitrone",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Kichererbsen abspülen und abtropfen lassen.","Gemüse klein schneiden.","Thon abtropfen und alles mischen.","Mit Öl, Zitrone und Pfeffer anmachen."],
+  tip:"Thon und Kichererbsen aus der Dose enthalten Salz – immer gut abspülen."},
+
+ {id:"kabeljau",n:"Zitronen-Kabeljau mit Kartoffeln & Bohnen",e:"🐟",c:"#1E3A4A",cat:"Abend",t:25,k:515,p:41,na:127,kal:2210,
+  tags:["Schlaf"],
+  ing:[["Kabeljaufilet",180,"g","Fleisch & Fisch"],["Kartoffeln",250,"g","Gemüse & Früchte"],["Grüne Bohnen",200,"g","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Zitrone",0.5,"Stk","Gemüse & Früchte"],["Dill",1,"Bund","Gemüse & Früchte"]],
+  st:["Kartoffeln in Stücke schneiden und 15–18 Min. kochen.","Bohnen in den letzten 7 Min. mitkochen.","Kabeljau in Öl 3–4 Min. pro Seite braten.","Mit Zitrone, Dill und Pfeffer servieren."],
+  tip:"Leicht, warm und salzarm – ideal 2–3 Stunden vor dem Schlafen."},
+ {id:"pfanne",n:"Poulet-Gemüse-Pfanne mit Reis",e:"🥘",c:"#4A3A1E",cat:"Abend",t:20,k:495,p:45,na:427,kal:1340,
+  tags:["Schlaf"],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Zucchetti",1,"Stk","Gemüse & Früchte"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Champignons",100,"g","Gemüse & Früchte"],["Basmatireis",60,"g","Vorrat"],["Sojasauce natriumarm",1,"TL","Vorrat"],["Ingwer",1,"Stück","Gemüse & Früchte"]],
+  st:["Reis nach Packung kochen.","Poulet in Würfel schneiden und scharf anbraten.","Gemüse und Ingwer dazu, 6–8 Min. bissfest braten.","Mit 1 TL natriumarmer Sojasauce und Pfeffer abschmecken."],
+  tip:"Nur 1 TL Sojasauce – normale Sojasauce ist eine Salzbombe."},
+ {id:"shakshuka",n:"Shakshuka mit weissen Bohnen",e:"🍅",c:"#5A2412",cat:"Abend",t:20,k:450,p:33,na:510,kal:1850,
+  tags:["Vegi","Schlaf"],
+  ing:[["Eier",3,"Stk","Milchprodukte"],["Gehackte Tomaten (Dose)",400,"g","Vorrat"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Weisse Bohnen (Dose)",120,"g","Vorrat"],["Paprika & Kreuzkümmel",1,"TL","Vorrat"]],
+  st:["Peperoni würfeln und anbraten.","Tomaten, abgespülte Bohnen und Gewürze dazu, 8 Min. köcheln.","Mulden machen, Eier hineinschlagen.","Deckel drauf, 5–6 Min. garen, bis das Eiweiss fest ist."],
+  tip:"Eine Pfanne, 20 Minuten – und super als Wochenend-Brunch."},
+ {id:"steak",n:"Rindsteak mit Ofen-Süsskartoffel & Spinat",e:"🥩",c:"#4A1E24",cat:"Abend",t:30,k:540,p:48,na:357,kal:2280,
+  tags:["Schlaf"],
+  ing:[["Rindshuft",180,"g","Fleisch & Fisch"],["Süsskartoffel",250,"g","Gemüse & Früchte"],["Spinat",150,"g","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Knoblauch",1,"Zehe","Gemüse & Früchte"]],
+  st:["Süsskartoffel in Spalten schneiden, mit halbem Öl 25 Min. bei 200 °C backen.","Steak 2–3 Min. pro Seite braten, 5 Min. ruhen lassen.","Spinat mit Knoblauch in der Pfanne zusammenfallen lassen.","Mit Pfeffer und Kräutern servieren."],
+  tip:"Viel Protein und Kalium – perfekt nach dem Training."},
+
+ {id:"quark",n:"Magerquark mit Beeren & Leinsamen",e:"🍓",c:"#5A1E3A",cat:"Snack",t:2,k:270,p:33,na:104,kal:630,
+  tags:["Schnell"],
+  ing:[["Magerquark",250,"g","Milchprodukte"],["Beeren (TK)",100,"g","Tiefkühl"],["Leinsamen",10,"g","Vorrat"]],
+  st:["Quark glattrühren, eventuell mit etwas Milch.","Beeren und Leinsamen darübergeben."],
+  tip:"Einer der günstigsten Protein-Snacks – Quark gibt es bei Aldi und Denner sehr billig."},
+ {id:"edamame",n:"Edamame mit Zitrone & Chili",e:"🫛",c:"#2A4A1E",cat:"Snack",t:6,k:180,p:17,na:10,kal:650,
+  tags:["Vegi","Schnell"],
+  ing:[["Edamame (TK, ungesalzen)",150,"g","Tiefkühl"],["Zitrone",0.5,"Stk","Gemüse & Früchte"],["Chiliflocken",1,"Prise","Vorrat"]],
+  st:["Edamame 4–5 Min. in kochendem Wasser garen.","Abgiessen, mit Zitrone und Chili würzen – kein Salz."],
+  tip:"Fast kein Natrium – bester Debloat-Snack in der App."},
+ {id:"kiwi",n:"Abend-Snack: Kiwi & Mandeln",e:"🌙",c:"#1E2A4A",cat:"Snack",t:2,k:205,p:6,na:5,kal:580,
+  tags:["Schlaf","Schnell"],
+  ing:[["Kiwi",2,"Stk","Gemüse & Früchte"],["Mandeln",20,"g","Vorrat"],["Kamillentee",1,"Beutel","Vorrat"]],
+  st:["Kiwis schälen und schneiden.","Mit Mandeln essen, dazu einen Kamillentee ohne Koffein."],
+  tip:"Leichter Snack, wenn du spät noch Hunger hast – statt etwas Salzigem."},
+ {id:"shake",n:"Protein-Shake ohne Banane",e:"🥤",c:"#3A1E5A",cat:"Snack",t:3,k:465,p:39,na:193,kal:860,
+  tags:["Schnell","Training"],
+  ing:[["Milch",300,"ml","Milchprodukte"],["Proteinpulver",30,"g","Vorrat"],["Beeren (TK)",100,"g","Tiefkühl"],["Haferflocken",30,"g","Vorrat"]],
+  st:["Alles in den Mixer geben.","30 Sekunden mixen, fertig."],
+  tip:"Haferflocken machen den Shake cremig – ganz ohne Banane."},
+
+ /* ---------- FRÜHSTÜCK ---------- */
+ {id:"pancakes",n:"Protein-Pancakes ohne Banane",e:"🥞",c:"#5A3A1E",cat:"Frühstück",t:15,k:445,p:32,na:430,kal:630,tags:["Wochenende"],
+  ing:[["Haferflocken",50,"g","Vorrat"],["Eier",2,"Stk","Milchprodukte"],["Magerquark",100,"g","Milchprodukte"],["Backpulver",1,"TL","Vorrat"],["Beeren (TK)",100,"g","Tiefkühl"]],
+  st:["Haferflocken fein mixen.","Eier, Quark und Backpulver dazu und zu einem Teig mixen.","Kleine Pancakes in einer beschichteten Pfanne 2 Min. pro Seite backen.","Mit warmen Beeren servieren."],
+  tip:"Beeren kurz in der Pfanne erwärmen – wird wie ein Kompott, ganz ohne Zucker."},
+ {id:"omelette",n:"Pilz-Peperoni-Omelette mit Brot",e:"🍄",c:"#3A2E1E",cat:"Frühstück",t:10,k:372,p:27,na:418,kal:850,tags:[],
+  ing:[["Eier",3,"Stk","Milchprodukte"],["Champignons",100,"g","Gemüse & Früchte"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Vollkornbrot",1,"Scheibe","Brot"],["Schnittlauch",1,"Bund","Gemüse & Früchte"]],
+  st:["Pilze und Peperoni klein schneiden und 4 Min. anbraten.","Eier verquirlen, mit Pfeffer und Schnittlauch würzen.","Über das Gemüse giessen, Deckel drauf, 3 Min. stocken lassen.","Zusammenklappen und mit Brot servieren."],
+  tip:"Pilze sind super für Kalium und haben fast keine Kalorien."},
+ {id:"chia",n:"Chia-Pudding Kokos-Mango",e:"🥭",c:"#5A4A12",cat:"Frühstück",t:5,k:515,p:30,na:156,kal:850,tags:["Meal Prep"],
+  ing:[["Chiasamen",30,"g","Vorrat"],["Milch",200,"ml","Milchprodukte"],["Kokosmilch",50,"ml","Vorrat"],["Mango (TK)",100,"g","Tiefkühl"],["Skyr nature",150,"g","Milchprodukte"]],
+  st:["Chiasamen mit Milch und Kokosmilch verrühren.","Nach 5 Min. nochmals umrühren, dann über Nacht kühlstellen.","Morgens Skyr darauf schichten.","Mit aufgetauter Mango toppen."],
+  tip:"Nach 5 Minuten nochmals rühren – sonst klumpen die Chiasamen."},
+ {id:"avoei",n:"Avocado-Ei-Brot",e:"🥚",c:"#2F4A1E",cat:"Frühstück",t:10,k:400,p:20,na:350,kal:880,tags:["Schnell"],
+  ing:[["Vollkornbrot",1,"Scheibe","Brot"],["Avocado",0.5,"Stk","Gemüse & Früchte"],["Eier",2,"Stk","Milchprodukte"],["Tomaten",1,"Stk","Gemüse & Früchte"],["Chiliflocken",1,"Prise","Vorrat"]],
+  st:["Eier 7 Min. kochen, kalt abschrecken.","Brot toasten, Avocado darauf zerdrücken.","Eier und Tomate in Scheiben darauflegen.","Mit Pfeffer und Chili würzen."],
+  tip:"Mit einem Skyr dazu kommst du auf über 40 g Protein."},
+ {id:"beerenbowl",n:"Beeren-Skyr-Bowl mit Kürbiskernen",e:"🍇",c:"#3B1E5A",cat:"Frühstück",t:3,k:365,p:30,na:85,kal:680,tags:["Schnell"],
+  ing:[["Skyr nature",200,"g","Milchprodukte"],["Beeren (TK)",150,"g","Tiefkühl"],["Haferflocken",30,"g","Vorrat"],["Kürbiskerne",10,"g","Vorrat"]],
+  st:["Gefrorene Beeren mit 2 EL Skyr kurz mixen.","Restlichen Skyr in eine Schale, Beerenmus darauf.","Mit Haferflocken und Kürbiskernen toppen."],
+  tip:"Gefrorene Beeren gemixt schmecken fast wie Glace."},
+ {id:"muffins",n:"Eier-Gemüse-Muffins (Meal Prep)",e:"🧁",c:"#4A3A12",cat:"Frühstück",t:25,k:240,p:20,na:220,kal:500,tags:["Meal Prep"],
+  ing:[["Eier",3,"Stk","Milchprodukte"],["Babyspinat",40,"g","Gemüse & Früchte"],["Peperoni",0.5,"Stk","Gemüse & Früchte"],["Zwiebel",0.25,"Stk","Gemüse & Früchte"]],
+  st:["Ofen auf 180 °C vorheizen.","Gemüse klein schneiden und in Muffinförmchen verteilen.","Eier verquirlen, mit Pfeffer würzen und darübergiessen.","20 Min. backen. Hält 4 Tage im Kühlschrank."],
+  tip:"Am Sonntag 12 Stück backen – 3 Stück sind ein Frühstück zum Mitnehmen."},
+
+ /* ---------- MITTAG ---------- */
+ {id:"mealprep",n:"Poulet-Süsskartoffel Meal Prep",e:"🍗",c:"#5A3A1E",cat:"Mittag",t:35,k:490,p:43,na:277,kal:1690,tags:["Meal Prep","Ofen"],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Süsskartoffel",250,"g","Gemüse & Früchte"],["Brokkoli",150,"g","Gemüse & Früchte"],["Olivenöl",1,"TL","Vorrat"],["Paprika edelsüss",1,"TL","Vorrat"]],
+  st:["Ofen auf 200 °C vorheizen.","Süsskartoffel würfeln, mit Öl und Paprika aufs Blech, 15 Min. backen.","Poulet und Brokkoli dazulegen, weitere 15–18 Min. backen.","In Boxen verteilen – hält 3–4 Tage."],
+  tip:"Mal 4 kochen = Mittagessen für die ganze Arbeitswoche."},
+ {id:"poke",n:"Lachs-Poke-Bowl",e:"🍱",c:"#5A2F2A",cat:"Mittag",t:20,k:740,p:43,na:372,kal:1315,tags:[],
+  ing:[["Lachsfilet",120,"g","Fleisch & Fisch"],["Sushireis",70,"g","Vorrat"],["Edamame (TK, ungesalzen)",100,"g","Tiefkühl"],["Gurke",100,"g","Gemüse & Früchte"],["Avocado",0.25,"Stk","Gemüse & Früchte"],["Sojasauce natriumarm",1,"TL","Vorrat"],["Sesam",1,"TL","Vorrat"]],
+  st:["Reis nach Packung kochen.","Lachs in Würfel schneiden und kurz scharf anbraten.","Edamame 4 Min. kochen, Gurke und Avocado schneiden.","Alles auf den Reis, mit Sojasauce und Sesam toppen."],
+  tip:"Wie im Poke-Laden, aber mit einem Bruchteil des Salzes."},
+ {id:"bolo",n:"Linsen-Bolognese mit Vollkornpasta",e:"🍝",c:"#5A1E1E",cat:"Mittag",t:30,k:680,p:46,na:300,kal:1590,tags:["Meal Prep"],
+  ing:[["Rindshackfleisch mager",100,"g","Fleisch & Fisch"],["Rote Linsen",40,"g","Vorrat"],["Vollkornpasta",80,"g","Vorrat"],["Passierte Tomaten",200,"g","Vorrat"],["Karotte",1,"Stk","Gemüse & Früchte"],["Zwiebel",1,"Stk","Gemüse & Früchte"]],
+  st:["Zwiebel und Karotte fein würfeln, mit dem Hack anbraten.","Linsen, Tomaten und 150 ml Wasser dazu, 15 Min. köcheln.","Pasta nach Packung kochen – ohne Salz im Wasser.","Mit Oregano und Pfeffer abschmecken."],
+  tip:"Die Linsen machen die Sauce dicker und bringen extra Protein."},
+ {id:"pcurry",n:"Poulet-Kokos-Curry",e:"🍲",c:"#5A4012",cat:"Mittag",t:25,k:605,p:44,na:122,kal:1260,tags:["Meal Prep"],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Kokosmilch",100,"ml","Vorrat"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Zucchetti",0.5,"Stk","Gemüse & Früchte"],["Basmatireis",60,"g","Vorrat"],["Currypaste oder -pulver",1,"TL","Vorrat"]],
+  st:["Reis nach Packung kochen.","Poulet würfeln und anbraten.","Gemüse und Curry dazu, 3 Min. mitbraten.","Kokosmilch dazu, 8 Min. köcheln lassen."],
+  tip:"Currypaste enthält oft viel Salz – lieber Currypulver nehmen."},
+ {id:"kichcurry",n:"Kichererbsen-Spinat-Curry mit Tofu",e:"🥬",c:"#2A4A1E",cat:"Mittag",t:20,k:536,p:34,na:450,kal:2130,tags:["Vegi"],
+  ing:[["Kichererbsen (Dose)",200,"g","Vorrat"],["Spinat",200,"g","Gemüse & Früchte"],["Gehackte Tomaten (Dose)",200,"g","Vorrat"],["Kokosmilch",50,"ml","Vorrat"],["Tofu nature",100,"g","Milchprodukte"],["Kreuzkümmel & Kurkuma",1,"TL","Vorrat"]],
+  st:["Tofu würfeln und knusprig anbraten.","Gewürze kurz mitrösten.","Abgespülte Kichererbsen, Tomaten und Kokosmilch dazu, 10 Min. köcheln.","Spinat unterrühren, bis er zusammenfällt."],
+  tip:"Spinat ist einer der besten Kalium-Lieferanten überhaupt."},
+ {id:"thonpasta",n:"Vollkornpasta mit Thon & Rucola",e:"🍅",c:"#5A2412",cat:"Mittag",t:15,k:568,p:43,na:421,kal:940,tags:["Schnell"],
+  ing:[["Vollkornpasta",80,"g","Vorrat"],["Thon im Wasser (Dose)",1,"Dose","Vorrat"],["Cherrytomaten",150,"g","Gemüse & Früchte"],["Rucola",30,"g","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Knoblauch",1,"Zehe","Gemüse & Früchte"]],
+  st:["Pasta ohne Salz im Wasser kochen.","Knoblauch und halbierte Tomaten in Öl 3 Min. anbraten.","Thon abgetropft dazugeben, kurz erwärmen.","Pasta untermischen, Rucola obendrauf."],
+  tip:"In 15 Minuten fertig – perfekt nach einem langen Arbeitstag."},
+ {id:"truten",n:"Truten-Burger-Bowl",e:"🍔",c:"#4A2A1E",cat:"Mittag",t:25,k:460,p:42,na:170,kal:1710,tags:[],
+  ing:[["Trutenhackfleisch",150,"g","Fleisch & Fisch"],["Kartoffeln",200,"g","Gemüse & Früchte"],["Eisbergsalat",100,"g","Gemüse & Früchte"],["Tomaten",1,"Stk","Gemüse & Früchte"],["Essiggurke",1,"Stk","Vorrat"],["Joghurt nature",80,"g","Milchprodukte"],["Senf",1,"TL","Vorrat"]],
+  st:["Kartoffeln in Spalten schneiden, 25 Min. bei 200 °C backen.","Trutenhack zu einem Patty formen, 4 Min. pro Seite braten.","Joghurt mit Senf und Pfeffer zu einem Dip rühren.","Salat, Tomate, Gurke, Patty und Kartoffeln in eine Bowl."],
+  tip:"Burger-Feeling ohne Brot und ohne Salzbombe."},
+ {id:"linsalat",n:"Linsensalat mit Ei & Feta",e:"🫘",c:"#3A4A1E",cat:"Mittag",t:20,k:580,p:36,na:560,kal:1120,tags:["Vegi","Meal Prep"],
+  ing:[["Grüne Linsen",60,"g","Vorrat"],["Eier",2,"Stk","Milchprodukte"],["Feta",40,"g","Milchprodukte"],["Gurke",100,"g","Gemüse & Früchte"],["Tomaten",1,"Stk","Gemüse & Früchte"],["Peterli",1,"Bund","Gemüse & Früchte"],["Zitrone",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Linsen 20 Min. kochen, abgiessen und abkühlen lassen.","Eier 8 Min. kochen.","Gemüse und Peterli klein schneiden.","Alles mischen, Feta darüberbröseln, mit Zitrone und Pfeffer anmachen."],
+  tip:"Feta bringt Salz mit – darum sonst gar nicht nachsalzen."},
+ {id:"peperoni",n:"Gefüllte Peperoni mit Hack & Reis",e:"🫑",c:"#2A5A1E",cat:"Mittag",t:40,k:495,p:37,na:352,kal:1165,tags:["Ofen"],
+  ing:[["Peperoni",2,"Stk","Gemüse & Früchte"],["Rindshackfleisch mager",120,"g","Fleisch & Fisch"],["Basmatireis",40,"g","Vorrat"],["Passierte Tomaten",100,"g","Vorrat"],["Mozzarella light",30,"g","Milchprodukte"]],
+  st:["Reis kochen, Ofen auf 200 °C vorheizen.","Hack anbraten, mit Reis und Tomaten mischen.","Peperoni halbieren, entkernen und füllen.","Mozzarella darauf, 20 Min. backen."],
+  tip:"Lässt sich super vorbereiten und am nächsten Tag aufwärmen."},
+ {id:"bulgur",n:"Bulgur-Poulet-Salat mit Minze",e:"🌿",c:"#1E4A2A",cat:"Mittag",t:20,k:510,p:45,na:127,kal:1260,tags:["Meal Prep"],
+  ing:[["Bulgur",60,"g","Vorrat"],["Pouletbrust",150,"g","Fleisch & Fisch"],["Tomaten",1,"Stk","Gemüse & Früchte"],["Gurke",100,"g","Gemüse & Früchte"],["Peterli",1,"Bund","Gemüse & Früchte"],["Minze",0.5,"Bund","Gemüse & Früchte"],["Zitrone",1,"Stk","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"]],
+  st:["Bulgur mit heissem Wasser übergiessen, 10 Min. quellen lassen.","Poulet braten und in Streifen schneiden.","Gemüse und Kräuter fein hacken.","Alles mit Zitrone, Öl und Pfeffer mischen."],
+  tip:"Viel Peterli = viel Kalium und viel Geschmack ohne Salz."},
+ {id:"crevetten",n:"Knoblauch-Crevetten mit Zucchetti-Pasta",e:"🍤",c:"#5A2A1E",cat:"Mittag",t:15,k:530,p:43,na:535,kal:1570,tags:["Schnell"],
+  ing:[["Crevetten (roh, TK)",150,"g","Tiefkühl"],["Zucchetti",2,"Stk","Gemüse & Früchte"],["Vollkornpasta",60,"g","Vorrat"],["Cherrytomaten",100,"g","Gemüse & Früchte"],["Knoblauch",2,"Zehen","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"]],
+  st:["Pasta kochen. Zucchetti in dünne Streifen hobeln.","Knoblauch in Öl anschwitzen, Crevetten 3 Min. braten.","Zucchetti und Tomaten dazu, 2 Min. schwenken.","Pasta untermischen, mit Zitrone und Chili abschmecken."],
+  tip:"Halb Pasta, halb Zucchetti: gleich satt, weniger Kalorien."},
+
+ /* ---------- ABEND ---------- */
+ {id:"ofenpoulet",n:"Ofen-Poulet mit Wurzelgemüse",e:"🥕",c:"#5A3A12",cat:"Abend",t:40,k:530,p:41,na:285,kal:2010,tags:["Schlaf","Ofen"],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Karotten",150,"g","Gemüse & Früchte"],["Randen (gekocht)",150,"g","Gemüse & Früchte"],["Kartoffeln",150,"g","Gemüse & Früchte"],["Olivenöl",1,"EL","Vorrat"],["Rosmarin",1,"Zweig","Gemüse & Früchte"]],
+  st:["Ofen auf 200 °C vorheizen.","Gemüse in Stücke schneiden, mit Öl und Rosmarin aufs Blech.","Nach 15 Min. das Poulet dazulegen.","Weitere 20 Min. backen."],
+  tip:"Warmes Ofengemüse am Abend macht satt und entspannt."},
+ {id:"ingwerlachs",n:"Ingwer-Lachs mit Pak Choi & Reis",e:"🐠",c:"#5A2A2A",cat:"Abend",t:20,k:563,p:38,na:537,kal:1230,tags:["Schlaf"],
+  ing:[["Lachsfilet",150,"g","Fleisch & Fisch"],["Pak Choi",250,"g","Gemüse & Früchte"],["Basmatireis",60,"g","Vorrat"],["Ingwer",1,"Stück","Gemüse & Früchte"],["Knoblauch",1,"Zehe","Gemüse & Früchte"],["Sojasauce natriumarm",1,"TL","Vorrat"]],
+  st:["Reis kochen.","Lachs auf der Hautseite 5 Min. braten, wenden, 2 Min. fertig braten.","Pak Choi mit Ingwer und Knoblauch 3 Min. dünsten.","Mit Sojasauce beträufeln und servieren."],
+  tip:"Lachs liefert Omega-3 – gut für Kopf und Erholung."},
+ {id:"spiesse",n:"Truten-Spiesse mit Couscous & Kräuterdip",e:"🍢",c:"#4A3A1E",cat:"Abend",t:25,k:560,p:50,na:150,kal:1360,tags:["Schlaf"],
+  ing:[["Trutenbrust",150,"g","Fleisch & Fisch"],["Peperoni",1,"Stk","Gemüse & Früchte"],["Zucchetti",0.5,"Stk","Gemüse & Früchte"],["Rote Zwiebel",0.5,"Stk","Gemüse & Früchte"],["Vollkorn-Couscous",60,"g","Vorrat"],["Joghurt nature",100,"g","Milchprodukte"],["Kräuter (Dill, Peterli)",1,"Bund","Gemüse & Früchte"]],
+  st:["Fleisch und Gemüse würfeln und abwechselnd aufspiessen.","In der Grillpfanne rundum 10 Min. braten.","Couscous mit heissem Wasser übergiessen, 5 Min. ziehen lassen.","Joghurt mit Kräutern und Pfeffer verrühren."],
+  tip:"Ohne Spiesse geht's auch – einfach alles in der Pfanne braten."},
+ {id:"fajita",n:"Poulet-Fajita-Bowl ohne Wrap",e:"🌮",c:"#5A3A1E",cat:"Abend",t:20,k:585,p:53,na:255,kal:1630,tags:[],
+  ing:[["Pouletbrust",150,"g","Fleisch & Fisch"],["Peperoni",2,"Stk","Gemüse & Früchte"],["Zwiebel",1,"Stk","Gemüse & Früchte"],["Kidneybohnen (Dose)",100,"g","Vorrat"],["Basmatireis",50,"g","Vorrat"],["Tomaten",1,"Stk","Gemüse & Früchte"],["Joghurt nature",50,"g","Milchprodukte"],["Paprika & Kreuzkümmel",1,"TL","Vorrat"]],
+  st:["Reis kochen.","Poulet, Peperoni und Zwiebel in Streifen schneiden, mit Gewürzen braten.","Bohnen abspülen und kurz mit erwärmen.","Mit Tomatenwürfeln und Joghurt statt Sauerrahm servieren."],
+  tip:"Fertige Fajita-Gewürzmischungen sind oft halb Salz – lieber selbst mischen."},
+ {id:"kuerbis",n:"Kürbissuppe mit Linsen & Poulet",e:"🎃",c:"#5A3A0E",cat:"Abend",t:30,k:624,p:44,na:290,kal:2300,tags:["Schlaf","Meal Prep"],
+  ing:[["Kürbis (Butternut)",400,"g","Gemüse & Früchte"],["Rote Linsen",60,"g","Vorrat"],["Kokosmilch",100,"ml","Vorrat"],["Pouletbrust",100,"g","Fleisch & Fisch"],["Zwiebel",1,"Stk","Gemüse & Früchte"],["Ingwer",1,"Stück","Gemüse & Früchte"],["Bouillon natriumarm",1,"TL","Vorrat"]],
+  st:["Zwiebel und Ingwer anschwitzen, Kürbis würfeln und dazugeben.","Linsen, 500 ml Wasser und Bouillon dazu, 20 Min. köcheln.","Kokosmilch dazu und fein pürieren.","Poulet in Streifen braten und auf die Suppe legen."],
+  tip:"Normale Bouillon ist extrem salzig – nimm natriumarme oder nur Gewürze."},
+ {id:"geschnetzeltes",n:"Rindsgeschnetzeltes mit Pilzen & Stock",e:"🍖",c:"#4A2A1E",cat:"Abend",t:30,k:570,p:48,na:180,kal:2380,tags:["Schlaf"],
+  ing:[["Rindsgeschnetzeltes",150,"g","Fleisch & Fisch"],["Champignons",200,"g","Gemüse & Früchte"],["Kartoffeln",250,"g","Gemüse & Früchte"],["Milch",100,"ml","Milchprodukte"],["Saucenhalbrahm",50,"ml","Milchprodukte"],["Zwiebel",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Kartoffeln kochen und mit warmer Milch zu Stock stampfen.","Fleisch portionsweise scharf anbraten, herausnehmen.","Zwiebel und Pilze anbraten, Halbrahm dazu, kurz köcheln.","Fleisch wieder dazugeben, mit Pfeffer und Peterli abschmecken."],
+  tip:"Ein Schweizer Klassiker – mit Kartoffelstock statt Rösti viel leichter."},
+ {id:"tofuwok",n:"Tofu-Gemüse-Wok mit Erdnuss",e:"🥜",c:"#4A3A12",cat:"Abend",t:20,k:625,p:40,na:397,kal:1300,tags:["Vegi"],
+  ing:[["Tofu nature",200,"g","Milchprodukte"],["Wokgemüse (TK)",300,"g","Tiefkühl"],["Erdnussbutter (ungesalzen)",15,"g","Vorrat"],["Basmatireis",60,"g","Vorrat"],["Sojasauce natriumarm",1,"TL","Vorrat"],["Limette",0.5,"Stk","Gemüse & Früchte"]],
+  st:["Reis kochen.","Tofu würfeln und knusprig braten.","Wokgemüse dazu, 5 Min. braten.","Erdnussbutter mit Sojasauce, Limette und 2 EL Wasser verrühren und darübergeben."],
+  tip:"Tofu vorher mit Küchenpapier ausdrücken – dann wird er richtig knusprig."},
+ {id:"forelle",n:"Forelle mit Kartoffeln & Gurkensalat",e:"🎣",c:"#1E3A4A",cat:"Abend",t:25,k:515,p:45,na:133,kal:2165,tags:["Schlaf"],
+  ing:[["Forellenfilet",180,"g","Fleisch & Fisch"],["Kartoffeln",250,"g","Gemüse & Früchte"],["Gurke",150,"g","Gemüse & Früchte"],["Joghurt nature",50,"g","Milchprodukte"],["Dill",1,"Bund","Gemüse & Früchte"],["Olivenöl",1,"TL","Vorrat"]],
+  st:["Kartoffeln kochen.","Gurke hobeln, mit Joghurt, Dill und Pfeffer mischen.","Forelle in Öl auf der Hautseite 4 Min. braten, wenden, 1 Min. fertig braten.","Mit Zitrone servieren."],
+  tip:"Forelle aus der Schweiz – regional und oft günstiger als Lachs."},
+ {id:"haecktomate",n:"Hackbällchen in Tomatensauce",e:"🧆",c:"#5A1E1E",cat:"Abend",t:30,k:600,p:48,na:380,kal:2050,tags:["Meal Prep"],
+  ing:[["Rindshackfleisch mager",150,"g","Fleisch & Fisch"],["Eier",1,"Stk","Milchprodukte"],["Passierte Tomaten",300,"g","Vorrat"],["Zucchetti",1,"Stk","Gemüse & Früchte"],["Vollkornpasta",60,"g","Vorrat"],["Basilikum",1,"Bund","Gemüse & Früchte"]],
+  st:["Hack mit einem Drittel vom Ei, Pfeffer und Oregano mischen, kleine Bällchen formen.","Bällchen rundum anbraten.","Tomaten und gewürfelte Zucchetti dazu, 15 Min. köcheln.","Mit Pasta und Basilikum servieren."],
+  tip:"Doppelte Menge machen – die Bällchen schmecken am nächsten Tag noch besser."},
+
+ /* ---------- SNACKS ---------- */
+ {id:"kicher",n:"Knusprige Ofen-Kichererbsen",e:"🌰",c:"#4A3A1E",cat:"Snack",t:30,k:220,p:11,na:180,kal:255,tags:["Vegi","Ofen"],
+  ing:[["Kichererbsen (Dose)",150,"g","Vorrat"],["Olivenöl",1,"TL","Vorrat"],["Paprika geräuchert",1,"TL","Vorrat"]],
+  st:["Kichererbsen abspülen und gut trocken tupfen.","Mit Öl und Paprika mischen.","25–30 Min. bei 200 °C knusprig backen."],
+  tip:"Ersatz für Chips – knusprig, aber ohne Salzberg."},
+ {id:"apfelpb",n:"Apfel mit Erdnussbutter",e:"🍏",c:"#2A4A1E",cat:"Snack",t:2,k:200,p:5,na:7,kal:300,tags:["Schnell"],
+  ing:[["Apfel",1,"Stk","Gemüse & Früchte"],["Erdnussbutter (ungesalzen)",20,"g","Vorrat"]],
+  st:["Apfel in Schnitze schneiden.","In die Erdnussbutter dippen."],
+  tip:"Auf «ohne Salzzusatz» achten – gibt es bei Migros und Coop."},
+ {id:"dip",n:"Kräuter-Joghurt-Dip mit Gemüsesticks",e:"🥒",c:"#1E4A2A",cat:"Snack",t:5,k:210,p:22,na:180,kal:960,tags:["Schnell"],
+  ing:[["Skyr nature",200,"g","Milchprodukte"],["Kräuter (Schnittlauch, Dill)",1,"Bund","Gemüse & Früchte"],["Knoblauch",0.5,"Zehe","Gemüse & Früchte"],["Karotten",100,"g","Gemüse & Früchte"],["Peperoni",0.5,"Stk","Gemüse & Früchte"],["Gurke",100,"g","Gemüse & Früchte"]],
+  st:["Skyr mit gehackten Kräutern, Knoblauch und Pfeffer verrühren.","Gemüse in Sticks schneiden und dippen."],
+  tip:"Perfekt vor dem Fernseher statt Chips."},
+ {id:"balls",n:"Protein-Energy-Balls",e:"🍪",c:"#3A2A1E",cat:"Snack",t:10,k:445,p:28,na:48,kal:655,tags:["Meal Prep","Training"],
+  ing:[["Haferflocken",40,"g","Vorrat"],["Erdnussbutter (ungesalzen)",20,"g","Vorrat"],["Proteinpulver",20,"g","Vorrat"],["Datteln",2,"Stk","Vorrat"],["Kakaopulver",1,"TL","Vorrat"]],
+  st:["Datteln entsteinen und fein hacken.","Alles mit 1–2 EL Wasser zu einem Teig kneten.","4 Kugeln formen und 30 Min. kühlstellen."],
+  tip:"Ideal vor dem Gym – hält im Kühlschrank eine Woche."},
+ {id:"edhummus",n:"Edamame-Hummus mit Gurke",e:"🫛",c:"#2A5A2A",cat:"Snack",t:8,k:170,p:14,na:12,kal:700,tags:["Vegi"],
+  ing:[["Edamame (TK, ungesalzen)",100,"g","Tiefkühl"],["Zitrone",0.5,"Stk","Gemüse & Früchte"],["Tahini",1,"TL","Vorrat"],["Gurke",150,"g","Gemüse & Früchte"]],
+  st:["Edamame 4 Min. kochen und abkühlen.","Mit Zitrone, Tahini und 2 EL Wasser fein pürieren.","Mit Gurkenscheiben dippen."],
+  tip:"Fertig-Hummus aus dem Laden hat oft 5-mal mehr Salz."},
+ {id:"schoko",n:"Schoko-Skyr-Pudding",e:"🍫",c:"#3A1E12",cat:"Snack",t:3,k:235,p:29,na:103,kal:570,tags:["Schnell"],
+  ing:[["Skyr nature",250,"g","Milchprodukte"],["Kakaopulver",1,"EL","Vorrat"],["Honig",1,"TL","Vorrat"],["Himbeeren",50,"g","Gemüse & Früchte"]],
+  st:["Skyr mit Kakao und Honig glattrühren.","Mit Himbeeren toppen."],
+  tip:"Wenn Lust auf Süsses kommt – schmeckt wie Dessert, ist aber Protein."},
+ {id:"milch",n:"Warme Zimt-Milch zum Einschlafen",e:"🥛",c:"#2A2A4A",cat:"Snack",t:3,k:220,p:10,na:130,kal:450,tags:["Schlaf","Schnell"],
+  ing:[["Milch",300,"ml","Milchprodukte"],["Zimt",1,"Prise","Vorrat"],["Honig",1,"TL","Vorrat"]],
+  st:["Milch langsam erwärmen, nicht kochen.","Zimt und Honig einrühren."],
+  tip:"Ein warmes Ritual am Abend hilft beim Runterfahren."},
+ {id:"kirschquark",n:"Kirschen-Quark am Abend",e:"🍒",c:"#5A1E2A",cat:"Snack",t:2,k:195,p:25,na:80,kal:540,tags:["Schlaf","Schnell"],
+  ing:[["Magerquark",200,"g","Milchprodukte"],["Kirschen (TK)",100,"g","Tiefkühl"]],
+  st:["Kirschen auftauen lassen oder kurz erwärmen.","Über den Quark geben."],
+  tip:"Leicht, viel Protein und kein Salz – guter Snack vor dem Schlafen."},
+ ...EXTRA
+];
+
+const CATS=["Alle","Frühstück","Mittag","Abend","Snack"];
+const SPECIAL=[["debloat","🧂 Debloat 8+"],["protein","💪 Protein 40+"],["schlaf","🌙 Schlaf"],["schnell","⚡ Unter 10 Min."],["prep","📦 Meal Prep"],["vegi","🌱 Vegi"]];
+const SHOP_ORDER=["Gemüse & Früchte","Fleisch & Fisch","Milchprodukte","Tiefkühl","Brot","Vorrat","Eigene"];
+
+/* ================= SPEICHER ================= */
+const S={
+  get(k,d){try{const v=localStorage.getItem("wk_"+k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("wk_"+k,JSON.stringify(v))}catch(e){}}
+};
+const todayKey=new Date().toISOString().slice(0,10);
+let goals=S.get("goals",{k:2700,p:160,na:2000,kal:3500});
+let day=S.get("day",{date:todayKey,meals:[]});
+if(day.date!==todayKey) day={date:todayKey,meals:[]};
+let shop=S.get("shop",[]); // {n,q,u,g,done}
+let filt={cat:"Alle",sp:null,q:""};
+let curView="rezepte";
+
+/* ================= HELFER ================= */
+const $=s=>document.querySelector(s);
+const byId=id=>R.find(r=>r.id===id);
+function debloat(r){
+  const ratio=r.kal/Math.max(r.na,1);
+  let s=2+3*Math.log2(ratio);
+  if(r.na>550) s-=1;
+  return Math.max(1,Math.min(10,Math.round(s)));
+}
+function fmtQ(q){return (Math.round(q*10)/10).toString().replace(".",",")}
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove("show"),1600)}
+function totals(){
+  return day.meals.reduce((a,m)=>{const r=byId(m.id);if(!r)return a;
+    a.k+=r.k*m.s;a.p+=r.p*m.s;a.na+=r.na*m.s;a.kal+=r.kal*m.s;return a},{k:0,p:0,na:0,kal:0});
+}
+function save(){S.set("day",day);S.set("shop",shop);S.set("goals",goals)}
+
+/* ================= HEADER ================= */
+function header(){
+  const d=new Date();
+  $("#today").textContent=d.toLocaleDateString("de-CH",{weekday:"short",day:"numeric",month:"short"});
+  const h=d.getHours();
+  const g=h<11?"Guten Morgen, Davide.":h<17?"Hallo Davide.":"Guten Abend, Davide.";
+  const extra=h>=14&&h<17?" Ab jetzt kein Koffein mehr ☕":h>=19?" Leicht und salzarm essen 🌙":"";
+  $("#hello").textContent=g+extra;
+}
+
+/* ================= RINGS ================= */
+function ring(val,goal,color,label,unit,invert){
+  const pct=Math.min(val/goal,1);const C=2*Math.PI*22;
+  const over=invert&&val>goal;
+  const col=over?"var(--red)":color;
+  return `<div class="ring"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="22" fill="none" stroke="#252a37" stroke-width="6"/>
+  <circle cx="26" cy="26" r="22" fill="none" stroke="${col}" stroke-width="6" stroke-linecap="round"
+  stroke-dasharray="${C}" stroke-dashoffset="${C*(1-pct)}" transform="rotate(-90 26 26)" style="transition:stroke-dashoffset .5s"/></svg>
+  <div class="v">${Math.round(val)}${unit}</div><div class="l">${label}</div></div>`;
+}
+function renderRings(){
+  const t=totals();
+  $("#sumRings").innerHTML=
+    ring(t.k,goals.k,"var(--amb)","kcal","")+
+    ring(t.p,goals.p,"var(--green)","Protein","g")+
+    ring(t.kal,goals.kal,"var(--blue)","Kalium","")+
+    ring(t.na,goals.na,"#C9A0FF","Natrium","",true);
+}
+
+/* ================= REZEPTE ================= */
+function renderChips(){
+  $("#chips").innerHTML=CATS.map(c=>`<button class="chip ${filt.cat===c&&!filt.sp?"on":""}" data-cat="${c}">${c}</button>`).join("")+
+    SPECIAL.map(([k,l])=>`<button class="chip ${filt.sp===k?"on":""}" data-sp="${k}">${l}</button>`).join("");
+}
+function match(r){
+  if(filt.cat!=="Alle"&&r.cat!==filt.cat) return false;
+  if(filt.sp==="debloat"&&debloat(r)<8) return false;
+  if(filt.sp==="protein"&&r.p<40) return false;
+  if(filt.sp==="schlaf"&&!r.tags.includes("Schlaf")) return false;
+  if(filt.sp==="schnell"&&r.t>=10) return false;
+  if(filt.sp==="prep"&&!r.tags.includes("Meal Prep")) return false;
+  if(filt.sp==="vegi"&&!r.tags.includes("Vegi")) return false;
+  if(filt.q){const q=filt.q.toLowerCase();
+    if(!(r.n.toLowerCase().includes(q)||r.ing.some(i=>i[0].toLowerCase().includes(q)))) return false;}
+  return true;
+}
+function renderGrid(){
+  const list=R.filter(match);
+  $("#count").textContent=list.length+" von "+R.length+" Rezepten";
+  if(!list.length){$("#grid").innerHTML=`<div class="empty">Nichts gefunden. Versuch einen anderen Filter.</div>`;return}
+  $("#grid").innerHTML=list.map(r=>{
+    const d=debloat(r);
+    return `<button class="rc" data-id="${r.id}">
+      <div class="top" style="background:linear-gradient(135deg,${r.c},#171A22)">${r.e}<span class="badge">🧂 ${d}/10</span></div>
+      <div class="body"><h3>${r.n}</h3>
+        <div class="meta"><span>⏱ ${r.t} Min.</span><span>💪 ${r.p} g</span><span>🔥 ${r.k} kcal</span></div>
+        <div class="tags"><span class="tag a">${r.cat}</span>${r.tags.map(t=>`<span class="tag ${t==="Schlaf"?"b":t==="Vegi"?"g":""}">${t==="Schlaf"?"🌙 Schlaf":t}</span>`).join("")}</div>
+      </div></button>`}).join("");
+}
+
+/* ================= DETAIL ================= */
+let detServ=1;
+function openRecipe(id){
+  const r=byId(id);detServ=1;drawDetail(r);
+  $("#sheet").classList.add("open");document.body.style.overflow="hidden";
+}
+function drawDetail(r){
+  const d=debloat(r);const s=detServ;
+  const dCol=d>=8?"var(--green)":d>=5?"var(--amb)":"var(--red)";
+  $("#panel").innerHTML=`
+   <div class="hero" style="background:linear-gradient(135deg,${r.c},#0E1016)">${r.e}<button class="close" id="close">✕</button></div>
+   <div class="pbody">
+    <h2>${r.n}</h2>
+    <div class="meta" style="color:var(--muted);font-size:13px;display:flex;gap:12px">⏱ ${r.t} Min. · ${r.cat}</div>
+    <div class="macros">
+      <div class="mac"><b>${Math.round(r.k*s)}</b><small>kcal</small></div>
+      <div class="mac"><b>${Math.round(r.p*s)} g</b><small>Protein</small></div>
+      <div class="mac"><b>${Math.round(r.kal*s)}</b><small>Kalium mg</small></div>
+      <div class="mac"><b>${Math.round(r.na*s)}</b><small>Natrium mg</small></div>
+    </div>
+    <div class="score">
+      <div class="row"><span>Debloat-Score</span><span class="big" style="color:${dCol}">${d}/10</span></div>
+      <div class="track"><div class="fill" style="width:${d*10}%;background:${dCol}"></div></div>
+      <div style="font-size:12px;color:var(--muted);margin-top:8px">Kalium/Natrium-Verhältnis ${fmtQ(r.kal/r.na)} : 1 – je höher, desto besser gegen Wassereinlagerungen.</div>
+    </div>
+    <div class="tip">💡 ${r.tip}</div>
+    <div class="serv"><h2 style="margin:0;font-size:19px">Zutaten</h2>
+      <div class="step"><button id="sMinus">−</button><span>${s} Portion${s>1?"en":""}</span><button id="sPlus">+</button></div></div>
+    ${r.ing.map(i=>`<div class="ing"><span>${i[0]}</span><span>${fmtQ(i[1]*s)} ${i[2]}</span></div>`).join("")}
+    <h2 style="font-size:19px">Zubereitung</h2>
+    <ol class="steps">${r.st.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <button class="btn" id="addToday">🔥 Zu heute hinzufügen</button>
+    <button class="btn ghost" id="addShop">🛒 Zutaten auf die Einkaufsliste</button>
+    <p class="note">Nährwerte sind Schätzungen pro Portion.</p>
+   </div>`;
+  $("#close").onclick=closeSheet;
+  $("#sMinus").onclick=()=>{if(detServ>1){detServ--;drawDetail(r)}};
+  $("#sPlus").onclick=()=>{if(detServ<6){detServ++;drawDetail(r)}};
+  $("#addToday").onclick=()=>{day.meals.push({id:r.id,s:detServ});save();refresh();toast("Zu heute hinzugefügt 🔥");closeSheet()};
+  $("#addShop").onclick=()=>{addIngredients(r,detServ);save();refresh();toast("Auf der Einkaufsliste 🛒")};
+}
+function closeSheet(){$("#sheet").classList.remove("open");document.body.style.overflow=""}
+
+/* ================= EINKAUF ================= */
+function addIngredients(r,s){
+  r.ing.forEach(([n,q,u,g])=>{
+    const ex=shop.find(x=>x.n===n&&x.u===u&&!x.done);
+    if(ex) ex.q+=q*s; else shop.push({n,q:q*s,u,g,done:false});
+  });
+}
+function renderShop(){
+  if(!shop.length){$("#shop").innerHTML=`<div class="empty">Deine Liste ist leer.<br>Öffne ein Rezept und tippe auf 🛒.</div>`;return}
+  const groups={};shop.forEach((x,i)=>{(groups[x.g]=groups[x.g]||[]).push([x,i])});
+  $("#shop").innerHTML=SHOP_ORDER.filter(g=>groups[g]).map(g=>`
+    <div class="shopgroup"><h4>${g}</h4>${groups[g].map(([x,i])=>`
+      <button class="item ${x.done?"done":""}" data-i="${i}"><span class="cb">${x.done?"✓":""}</span>
+      <span class="nm">${x.n}</span><span class="q">${x.q?fmtQ(x.q)+" "+x.u:""}</span></button>`).join("")}</div>`).join("");
+}
+
+/* ================= HEUTE ================= */
+function bar(label,val,goal,color,unit,invert){
+  const pct=Math.min(val/goal*100,100);const over=invert&&val>goal;
+  return `<div class="bar"><div class="row"><span>${label}</span><b style="color:${over?"var(--red)":"inherit"}">${Math.round(val)} / ${goal} ${unit}</b></div>
+  <div class="track"><div class="fill" style="width:${pct}%;background:${over?"var(--red)":color}"></div></div></div>`;
+}
+function renderToday(){
+  const t=totals();
+  $("#bars").innerHTML=bar("🔥 Kalorien",t.k,goals.k,"var(--amb)","kcal")+bar("💪 Protein",t.p,goals.p,"var(--green)","g")+
+    bar("🥔 Kalium (mind.)",t.kal,goals.kal,"var(--blue)","mg")+bar("🧂 Natrium (max.)",t.na,goals.na,"#C9A0FF","mg",true);
+  const tips=[];
+  if(!day.meals.length) tips.push("Noch nichts geplant. Such dir unter Rezepte etwas aus und tippe auf «Zu heute hinzufügen».");
+  else{
+    const rest=goals.p-t.p;
+    if(rest>0) tips.push(`Noch <b>${Math.round(rest)} g Protein</b> bis zu deinem Ziel – ein Magerquark-Snack bringt dir 33 g.`);
+    else tips.push("Proteinziel erreicht 💪 Stark.");
+    if(t.na>goals.na) tips.push("Natrium ist heute über dem Ziel. Trink genug Wasser und iss abends salzarm.");
+    else if(t.kal>=goals.kal) tips.push("Kalium-Ziel erreicht – gut gegen Wassereinlagerungen 💧");
+  }
+  const h=new Date().getHours();
+  if(h>=19) tips.push("🌙 Abends: leicht essen, 2–3 h vor dem Schlafen fertig sein.");
+  $("#tipsToday").innerHTML=tips.map(x=>`<div class="hint">${x}</div>`).join("");
+  $("#meals").innerHTML=day.meals.length?day.meals.map((m,i)=>{const r=byId(m.id);if(!r)return"";
+    return `<div class="meal"><div class="em" style="background:${r.c}">${r.e}</div>
+      <div class="t" data-id="${r.id}"><b>${r.n}</b><small>${m.s>1?m.s+" Portionen · ":""}${Math.round(r.k*m.s)} kcal · ${Math.round(r.p*m.s)} g Protein</small></div>
+      <button class="x" data-rm="${i}">✕</button></div>`}).join(""):`<div class="empty">Noch keine Mahlzeiten heute.</div>`;
+}
+
+/* ================= ZIELE ================= */
+function renderGoals(){
+  const f=[["k","Kalorien","kcal pro Tag (Richtwert)"],["p","Protein","g pro Tag – für Muskelaufbau"],["kal","Kalium (mind.)","mg pro Tag – WHO: ≥ 3500"],["na","Natrium (max.)","mg pro Tag – WHO: < 2000"]];
+  $("#goalsForm").innerHTML=f.map(([k,l,s])=>`<div class="field"><label>${l}<small>${s}</small></label>
+    <input type="number" inputmode="numeric" data-g="${k}" value="${goals[k]}"></div>`).join("");
+}
+
+/* ================= NAV ================= */
+function show(v){
+  curView=v;
+  ["rezepte","heute","einkauf","ziele"].forEach(x=>$("#v-"+x).classList.toggle("hidden",x!==v));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));
+  window.scrollTo({top:0,behavior:"smooth"});
+  refresh();
+}
+function refresh(){
+  renderRings();renderChips();renderGrid();renderToday();renderShop();
+  const dh=$("#dotHeute");dh.textContent=day.meals.length;dh.classList.toggle("hidden",!day.meals.length);
+  const open=shop.filter(x=>!x.done).length;const ds=$("#dotShop");ds.textContent=open;ds.classList.toggle("hidden",!open);
+}
+
+/* ================= EVENTS ================= */
+$("#nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;
+  if(b.dataset.cat){filt.cat=b.dataset.cat;filt.sp=null}else{filt.sp=filt.sp===b.dataset.sp?null:b.dataset.sp;filt.cat="Alle"}
+  renderChips();renderGrid()};
+$("#q").oninput=e=>{filt.q=e.target.value.trim();renderGrid()};
+$("#grid").onclick=e=>{const c=e.target.closest(".rc");if(c)openRecipe(c.dataset.id)};
+$("#sheet").onclick=e=>{if(e.target.id==="sheet")closeSheet()};
+$("#meals").onclick=e=>{
+  const rm=e.target.closest("[data-rm]");if(rm){day.meals.splice(+rm.dataset.rm,1);save();refresh();return}
+  const t=e.target.closest("[data-id]");if(t)openRecipe(t.dataset.id)};
+$("#resetDay").onclick=()=>{day.meals=[];save();refresh();toast("Tag zurückgesetzt")};
+$("#shop").onclick=e=>{const b=e.target.closest(".item");if(!b)return;const x=shop[+b.dataset.i];x.done=!x.done;save();refresh()};
+$("#clearDone").onclick=()=>{shop=shop.filter(x=>!x.done);save();refresh()};
+function addOwn(){const v=$("#newItem").value.trim();if(!v)return;shop.push({n:v,q:0,u:"",g:"Eigene",done:false});$("#newItem").value="";save();refresh()}
+$("#addItem").onclick=addOwn;
+$("#newItem").onkeydown=e=>{if(e.key==="Enter")addOwn()};
+$("#goalsForm").oninput=e=>{const k=e.target.dataset.g;if(!k)return;const v=parseInt(e.target.value,10);if(v>0){goals[k]=v;save();renderRings();renderToday()}};
+
+/* ================= START ================= */
+header();renderGoals();refresh();
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
